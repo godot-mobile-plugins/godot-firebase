@@ -32,6 +32,9 @@ extends Node
 @onready var track_document_button: Button = %TrackDocumentButton
 @onready var stop_tracking_button: Button = %StopTrackingButton
 
+# Realtime Database
+@onready var database_path_le: LineEdit = %DatabasePathLE
+
 var _active_texture_rect: TextureRect
 
 
@@ -263,3 +266,88 @@ func _on_firestore_collection_query_completed(result: FirestoreResult) -> void:
 
 func _on_firestore_collection_query_failed(error: FirestoreError) -> void:
 	_print_to_screen("Firestore collection query for %s failed:" % [error.get_collection()])
+
+
+# Realtime Database
+
+
+func _database_path() -> String:
+	return database_path_le.text if not database_path_le.text.is_empty() else "demo/player"
+
+
+func _on_set_value_button_pressed() -> void:
+	_print_to_screen("Setting value at %s" % _database_path())
+	firebase_node.database.set_value(_database_path(), {"name": "Player", "score": 1})
+
+
+func _on_push_value_button_pressed() -> void:
+	_print_to_screen("Pushing value under %s" % _database_path())
+	firebase_node.database.push_value(_database_path(), {"text": "Hello", "time": Time.get_unix_time_from_system()})
+
+
+func _on_update_children_button_pressed() -> void:
+	_print_to_screen("Updating children of %s" % _database_path())
+	firebase_node.database.update_children(_database_path(), {"score": randi_range(2, 100)})
+
+
+func _on_get_value_button_pressed() -> void:
+	_print_to_screen("Requesting value at %s" % _database_path())
+	firebase_node.database.get_value(_database_path())
+
+
+func _on_remove_value_button_pressed() -> void:
+	_print_to_screen("Removing value at %s" % _database_path())
+	firebase_node.database.remove_value(_database_path())
+
+
+func _on_track_value_button_pressed() -> void:
+	_print_to_screen("Requesting to track %s" % _database_path())
+	firebase_node.database.track_value(_database_path())
+
+
+func _on_stop_tracking_value_button_pressed() -> void:
+	_print_to_screen("Requesting to stop tracking %s" % _database_path())
+	firebase_node.database.stop_tracking_value(_database_path())
+
+
+func _on_realtime_database_value_written(snapshot: RealtimeDatabaseSnapshot) -> void:
+	_print_to_screen("Database value written at %s" % snapshot.get_path())
+
+
+func _on_realtime_database_write_failed(error: RealtimeDatabaseError) -> void:
+	_print_to_screen("Database write at %s failed: %s" % [error.get_path(), error.get_error()], true)
+
+
+func _on_realtime_database_children_updated(snapshot: RealtimeDatabaseSnapshot) -> void:
+	_print_to_screen("Database children of %s updated: %s" % [snapshot.get_path(), snapshot.get_value()])
+
+
+func _on_realtime_database_update_failed(error: RealtimeDatabaseError) -> void:
+	_print_to_screen("Database update of %s failed: %s" % [error.get_path(), error.get_error()], true)
+
+
+func _on_realtime_database_value_removed(snapshot: RealtimeDatabaseSnapshot) -> void:
+	_print_to_screen("Database value at %s removed" % snapshot.get_path())
+
+
+func _on_realtime_database_remove_failed(error: RealtimeDatabaseError) -> void:
+	_print_to_screen("Database removal at %s failed: %s" % [error.get_path(), error.get_error()], true)
+
+
+func _on_realtime_database_value_query_completed(snapshot: RealtimeDatabaseSnapshot) -> void:
+	if snapshot.exists():
+		_print_to_screen("Database value at %s: %s" % [snapshot.get_path(), snapshot.get_value()])
+	else:
+		_print_to_screen("No database value at %s" % snapshot.get_path())
+
+
+func _on_realtime_database_value_query_failed(error: RealtimeDatabaseError) -> void:
+	_print_to_screen("Database query of %s failed: %s" % [error.get_path(), error.get_error()], true)
+
+
+func _on_realtime_database_value_changed(snapshot: RealtimeDatabaseSnapshot) -> void:
+	_print_to_screen("Database value at %s changed: %s" % [snapshot.get_path(), snapshot.get_value()])
+
+
+func _on_realtime_database_tracking_failed(error: RealtimeDatabaseError) -> void:
+	_print_to_screen("Tracking of %s failed: %s" % [error.get_path(), error.get_error()], true)

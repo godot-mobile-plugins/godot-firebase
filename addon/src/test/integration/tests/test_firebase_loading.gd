@@ -44,13 +44,16 @@ func test_plugin_classes_are_registered() -> void:
 		"FirestoreDocument",
 		"FirestoreResult",
 		"FirestoreError",
+		"RealtimeDatabase",
+		"RealtimeDatabaseSnapshot",
+		"RealtimeDatabaseError",
 		"GmpLogger"
 	]:
 		assert_true(__class in __classes, "class_name %s must be registered" % __class)
 
 
 func test_node_scripts_load_without_errors() -> void:
-	for __file in ["Firebase.gd", "module/FirebaseAuth.gd", "module/Firestore.gd"]:
+	for __file in ["Firebase.gd", "module/FirebaseAuth.gd", "module/Firestore.gd", "module/RealtimeDatabase.gd"]:
 		var __script: GDScript = load(ADDON_DIR.path_join(__file))
 		assert_not_null(__script, "%s must load" % __file)
 		assert_true(__script.can_instantiate(), "%s must compile" % __file)

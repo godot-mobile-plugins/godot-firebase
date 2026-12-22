@@ -10,11 +10,14 @@
 #import "FirestoreDocument.h"
 #import "FirestoreError.h"
 #import "FirestoreResult.h"
+#import "RealtimeDatabaseError.h"
+#import "RealtimeDatabaseSnapshot.h"
 
 #import "firebase_plugin.h"
 
 // Shared Firestore signal name constants (also used by firebase_plugin.mm).
 #include "FirestoreSignals.h"
+#include "RealtimeDatabaseSignals.h"
 
 // ---------------------------------------------------------------------------
 
@@ -56,6 +59,18 @@ static const MethodInfo FIRESTORE_SIGNALS[] = { MethodInfo(SIGNAL_DOCUMENT_WRITT
 	MethodInfo(SIGNAL_DOCUMENT_QUERY_FAILED, PropertyInfo(Variant::DICTIONARY, "a_error")),
 	MethodInfo(SIGNAL_COLLECTION_QUERY_COMPLETED, PropertyInfo(Variant::DICTIONARY, "a_result")),
 	MethodInfo(SIGNAL_COLLECTION_QUERY_FAILED, PropertyInfo(Variant::DICTIONARY, "a_error")) };
+
+static const MethodInfo DATABASE_SIGNALS[] = { MethodInfo(SIGNAL_DATABASE_VALUE_WRITTEN,
+													   PropertyInfo(Variant::DICTIONARY, "a_snapshot")),
+	MethodInfo(SIGNAL_DATABASE_WRITE_FAILED, PropertyInfo(Variant::DICTIONARY, "a_error")),
+	MethodInfo(SIGNAL_DATABASE_CHILDREN_UPDATED, PropertyInfo(Variant::DICTIONARY, "a_snapshot")),
+	MethodInfo(SIGNAL_DATABASE_UPDATE_FAILED, PropertyInfo(Variant::DICTIONARY, "a_error")),
+	MethodInfo(SIGNAL_DATABASE_VALUE_REMOVED, PropertyInfo(Variant::DICTIONARY, "a_snapshot")),
+	MethodInfo(SIGNAL_DATABASE_REMOVE_FAILED, PropertyInfo(Variant::DICTIONARY, "a_error")),
+	MethodInfo(SIGNAL_DATABASE_VALUE_QUERY_COMPLETED, PropertyInfo(Variant::DICTIONARY, "a_snapshot")),
+	MethodInfo(SIGNAL_DATABASE_VALUE_QUERY_FAILED, PropertyInfo(Variant::DICTIONARY, "a_error")),
+	MethodInfo(SIGNAL_DATABASE_VALUE_CHANGED, PropertyInfo(Variant::DICTIONARY, "a_snapshot")),
+	MethodInfo(SIGNAL_DATABASE_TRACKING_FAILED, PropertyInfo(Variant::DICTIONARY, "a_error")) };
 
 - (instancetype)initWithPlugin:(void *)plugin {
 	self = [super init];
@@ -163,6 +178,58 @@ static const MethodInfo FIRESTORE_SIGNALS[] = { MethodInfo(SIGNAL_DOCUMENT_WRITT
 
 + (int)getFirestoreSignalsCount {
 	return sizeof(FIRESTORE_SIGNALS) / sizeof(MethodInfo);
+}
+
+// ---------------------------------------------------------------------------
+// Realtime Database signals
+// ---------------------------------------------------------------------------
+
+- (void)emitDatabaseValueWritten:(RealtimeDatabaseSnapshot *)snapshot {
+	self.plugin->emit_signal(SIGNAL_DATABASE_VALUE_WRITTEN, *(Dictionary *)[snapshot getRawData]);
+}
+
+- (void)emitDatabaseWriteFailed:(RealtimeDatabaseError *)error {
+	self.plugin->emit_signal(SIGNAL_DATABASE_WRITE_FAILED, *(Dictionary *)[error getRawData]);
+}
+
+- (void)emitDatabaseChildrenUpdated:(RealtimeDatabaseSnapshot *)snapshot {
+	self.plugin->emit_signal(SIGNAL_DATABASE_CHILDREN_UPDATED, *(Dictionary *)[snapshot getRawData]);
+}
+
+- (void)emitDatabaseUpdateFailed:(RealtimeDatabaseError *)error {
+	self.plugin->emit_signal(SIGNAL_DATABASE_UPDATE_FAILED, *(Dictionary *)[error getRawData]);
+}
+
+- (void)emitDatabaseValueRemoved:(RealtimeDatabaseSnapshot *)snapshot {
+	self.plugin->emit_signal(SIGNAL_DATABASE_VALUE_REMOVED, *(Dictionary *)[snapshot getRawData]);
+}
+
+- (void)emitDatabaseRemoveFailed:(RealtimeDatabaseError *)error {
+	self.plugin->emit_signal(SIGNAL_DATABASE_REMOVE_FAILED, *(Dictionary *)[error getRawData]);
+}
+
+- (void)emitDatabaseValueQueryCompleted:(RealtimeDatabaseSnapshot *)snapshot {
+	self.plugin->emit_signal(SIGNAL_DATABASE_VALUE_QUERY_COMPLETED, *(Dictionary *)[snapshot getRawData]);
+}
+
+- (void)emitDatabaseValueQueryFailed:(RealtimeDatabaseError *)error {
+	self.plugin->emit_signal(SIGNAL_DATABASE_VALUE_QUERY_FAILED, *(Dictionary *)[error getRawData]);
+}
+
+- (void)emitDatabaseValueChanged:(RealtimeDatabaseSnapshot *)snapshot {
+	self.plugin->emit_signal(SIGNAL_DATABASE_VALUE_CHANGED, *(Dictionary *)[snapshot getRawData]);
+}
+
+- (void)emitDatabaseTrackingFailed:(RealtimeDatabaseError *)error {
+	self.plugin->emit_signal(SIGNAL_DATABASE_TRACKING_FAILED, *(Dictionary *)[error getRawData]);
+}
+
++ (const MethodInfo *)getDatabaseSignals {
+	return DATABASE_SIGNALS;
+}
+
++ (int)getDatabaseSignalsCount {
+	return sizeof(DATABASE_SIGNALS) / sizeof(MethodInfo);
 }
 
 @end

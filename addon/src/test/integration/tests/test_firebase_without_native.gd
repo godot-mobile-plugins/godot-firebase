@@ -34,14 +34,16 @@ func test_firebase_node_alone_does_not_look_up_singleton() -> void:
 	expect_warning(SINGLETON_WARNING, 0)
 	assert_true(_node.auth == null, "no FirebaseAuth child")
 	assert_true(_node.firestore == null, "no Firestore child")
+	assert_true(_node.database == null, "no RealtimeDatabase child")
 
 
 func test_modules_warn_about_missing_singleton() -> void:
 	_node.add_child(FirebaseAuth.new())
 	_node.add_child(Firestore.new())
+	_node.add_child(RealtimeDatabase.new())
 	tree.root.add_child(_node)
 	await wait_frames()
-	expect_warning(SINGLETON_WARNING, 2)
+	expect_warning(SINGLETON_WARNING, 3)
 
 
 func test_firebase_node_tracks_module_children() -> void:
@@ -60,6 +62,14 @@ func test_firebase_node_tracks_module_children() -> void:
 	assert_true(_node.auth == null, "a removed FirebaseAuth child must no longer be tracked")
 	assert_true(_node.firestore == null, "a removed Firestore child must no longer be tracked")
 	__auth.free()
+
+	var __second: RealtimeDatabase = RealtimeDatabase.new()
+	_node.add_child(RealtimeDatabase.new())
+	_node.add_child(__second)
+	assert_true(
+		"2 RealtimeDatabase nodes detected" in "\n".join(_node._get_configuration_warnings()),
+		"two RealtimeDatabase nodes must warn"
+	)
 	__firestore.free()
 
 
@@ -86,6 +96,76 @@ func test_firestore_calls_without_singleton_are_safe() -> void:
 	__firestore.delete_document("users", "alice")
 
 
+func test_firebase_node_tracks_database_child() -> void:
+	var __database: RealtimeDatabase = RealtimeDatabase.new()
+	_node.add_child(__database)
+	tree.root.add_child(_node)
+	await wait_frames()
+	expect_warning(SINGLETON_WARNING)
+	assert_true(_node.database == __database, "the RealtimeDatabase child must be tracked")
+
+	_node.remove_child(__database)
+	assert_true(_node.database == null, "a removed RealtimeDatabase child must no longer be tracked")
+	__database.free()
+
+
+func test_database_calls_without_singleton_are_safe() -> void:
+	var __database: RealtimeDatabase = RealtimeDatabase.new()
+	_node.add_child(__database)
+	tree.root.add_child(_node)
+	await wait_frames()
+	expect_warning(SINGLETON_WARNING)
+	__database.set_value("players/alice", {"score": 1})
+	__database.push_value("messages", "hello")
+	__database.update_children("players/alice", {"score": 2})
+	__database.get_value("players/alice")
+	__database.remove_value("players/alice")
+	__database.track_value("players/alice")
+	__database.stop_tracking_value("players/alice")
+
+
+func test_database_wraps_native_results() -> void:
+	var __database: RealtimeDatabase = RealtimeDatabase.new()
+	var __received: Array = []
+	__database.value_query_completed.connect(func(a_snapshot): __received.append(a_snapshot))
+	__database.write_failed.connect(func(a_error): __received.append(a_error))
+	__database._on_native_signal(
+		{"path": "players/alice", "key": "alice", "value": {"score": 3}, "exists": true}, &"value_query_completed"
+	)
+	__database._on_native_signal({"path": "players/alice", "error": "Permission denied"}, &"write_failed")
+	__database.free()
+
+	assert_eq(__received.size(), 2)
+	var __snapshot: RealtimeDatabaseSnapshot = __received[0]
+	assert_eq(__snapshot.get_path(), "players/alice")
+	assert_eq(__snapshot.get_key(), "alice")
+	assert_true(__snapshot.exists(), "the snapshot must exist")
+	assert_eq(__snapshot.get_child_value("score"), 3)
+	var __error: RealtimeDatabaseError = __received[1]
+	assert_eq(__error.get_error(), "Permission denied")
+
+
+func test_database_native_signals_map_to_module_signals() -> void:
+	var __database: RealtimeDatabase = RealtimeDatabase.new()
+	for __native_signal in RealtimeDatabase.NATIVE_SIGNALS:
+		assert_true(String(__native_signal).begins_with("database_"), "%s must be prefixed" % __native_signal)
+		assert_true(__database.has_signal(RealtimeDatabase.NATIVE_SIGNALS[__native_signal]))
+	for __signal in RealtimeDatabase.ERROR_SIGNALS:
+		assert_true(__signal in RealtimeDatabase.NATIVE_SIGNALS.values(), "%s must be a mapped signal" % __signal)
+	__database.free()
+
+
+func test_snapshot_defaults() -> void:
+	var __snapshot := RealtimeDatabaseSnapshot.new()
+	assert_eq(__snapshot.get_path(), "")
+	assert_eq(__snapshot.get_key(), "")
+	assert_true(__snapshot.get_value() == null, "a new snapshot has no value")
+	assert_false(__snapshot.exists(), "a new snapshot does not exist")
+	assert_true(__snapshot.get_child_value("x") == null, "a non-Dictionary value has no children")
+	var __request: Dictionary = __snapshot.set_path("a/b").set_value([1, 2]).get_raw_data()
+	assert_eq(__request, {"path": "a/b", "value": [1, 2]})
+
+
 func test_application_resumed_retries_singleton_lookup() -> void:
 	var __auth: FirebaseAuth = FirebaseAuth.new()
 	_node.add_child(__auth)
@@ -107,3 +187,11 @@ func test_configuration_warnings() -> void:
 		"a module outside a Firebase node must warn"
 	)
 	__auth.free()
+
+	var __second: RealtimeDatabase = RealtimeDatabase.new()
+	_node.add_child(RealtimeDatabase.new())
+	_node.add_child(__second)
+	assert_true(
+		"2 RealtimeDatabase nodes detected" in "\n".join(_node._get_configuration_warnings()),
+		"two RealtimeDatabase nodes must warn"
+	)

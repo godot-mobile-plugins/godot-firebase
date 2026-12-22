@@ -23,7 +23,7 @@
 
 # <img src="https://raw.githubusercontent.com/godot-mobile-plugins/godot-firebase/main/addon/src/main/icon.png" width="24"> Godot Firebase Plugin
 
-A Godot plugin that provides a unified GDScript interface for **Firebase** services on **Android** and **iOS**, with a modular node-based architecture that makes it easy to add and manage Firebase features directly in your scene tree. Supported services include **Firebase Authentication** and **Cloud Firestore**.
+A Godot plugin that provides a unified GDScript interface for **Firebase** services on **Android** and **iOS**, with a modular node-based architecture that makes it easy to add and manage Firebase features directly in your scene tree. Supported services include **Firebase Authentication**, **Cloud Firestore**, and **Firebase Realtime Database**.
 
 **Key Features:**
 - **Firebase Authentication** — email/password, Google Sign-In, and anonymous sign-in
@@ -31,7 +31,9 @@ A Godot plugin that provides a unified GDScript interface for **Firebase** servi
 - **Account Linking** — link anonymous accounts to Google credentials
 - **Cloud Firestore** — add, set, get, update, and delete documents; query entire collections; and subscribe to real-time document change notifications
 - **Typed Firestore Results** — all Firestore responses are wrapped in `FirestoreDocument`, `FirestoreResult`, or `FirestoreError` objects rather than raw dictionaries
-- **Modular Architecture** — each Firebase service is a self-contained child node of the `Firebase` root node (e.g. `FirebaseAuth`, `Firestore`), making it easy to add only the modules you need
+- **Firebase Realtime Database** — set, push, update, read, and remove values at any database path, and track locations for real-time changes
+- **Typed Realtime Database Results** — values arrive as `RealtimeDatabaseSnapshot` objects and failures as `RealtimeDatabaseError` objects
+- **Modular Architecture** — each Firebase service is a self-contained child node of the `Firebase` root node (e.g. `FirebaseAuth`, `Firestore`, `RealtimeDatabase`), making it easy to add only the modules you need
 - **Signal-Based API** — all async operations emit typed GDScript signals for clean, decoupled code
 - **Cross-Platform** — single GDScript interface for both Android and iOS native SDKs
 
@@ -88,11 +90,11 @@ Steps:
 
 ## <img src="https://raw.githubusercontent.com/godot-mobile-plugins/godot-firebase/main/addon/src/main/icon.png" width="20"> Usage
 
-Add a `Firebase` node to your main scene (or an autoload global scene), then add `FirebaseAuth` and/or `Firestore` nodes as children of `Firebase` to enable the services your project needs. Each Firebase module is a separate child node — only add the ones you use.
+Add a `Firebase` node to your main scene (or an autoload global scene), then add `FirebaseAuth`, `Firestore`, and/or `RealtimeDatabase` nodes as children of `Firebase` to enable the services your project needs. Each Firebase module is a separate child node — only add the ones you use.
 
 - Connect to signals on the module nodes before calling any methods
-- Call methods directly on the `FirebaseAuth` or `Firestore` node
-- Use the returned `FirebaseUser`, `FirestoreDocument`, and `FirestoreResult` objects to access data
+- Call methods directly on the `FirebaseAuth`, `Firestore`, or `RealtimeDatabase` node
+- Use the returned `FirebaseUser`, `FirestoreDocument`, `FirestoreResult`, and `RealtimeDatabaseSnapshot` objects to access data
 
 ### Authentication Example
 ```gdscript
@@ -164,6 +166,47 @@ func _on_document_changed(document: FirestoreDocument) -> void:
 	print("Live update for %s: score = %s" % [document.get_document_id(), document.get_value("score")])
 ```
 
+### Realtime Database Example
+```gdscript
+@onready var database: RealtimeDatabase = $Firebase/RealtimeDatabase
+
+func _ready() -> void:
+	database.value_written.connect(_on_value_written)
+	database.write_failed.connect(_on_write_failed)
+	database.value_query_completed.connect(_on_value_query_completed)
+	database.value_changed.connect(_on_value_changed)
+
+	# Replace the data at a path
+	database.set_value("players/player_1", {"name": "Alice", "score": 100})
+
+	# Change only some children; keys may be deeper paths
+	database.update_children("players/player_1", {"score": 120, "stats/level": 3})
+
+	# Add a child under a generated, chronologically ordered key
+	database.push_value("messages", {"from": "player_1", "text": "Hello!"})
+
+	# Read once
+	database.get_value("players/player_1")
+
+	# Listen for changes; value_changed fires with the current value and on every change
+	database.track_value("players/player_1/score")
+
+func _on_value_written(snapshot: RealtimeDatabaseSnapshot) -> void:
+	print("Written at %s (key: %s)" % [snapshot.get_path(), snapshot.get_key()])
+
+func _on_write_failed(error: RealtimeDatabaseError) -> void:
+	print("Write to %s failed: %s" % [error.get_path(), error.get_error()])
+
+func _on_value_query_completed(snapshot: RealtimeDatabaseSnapshot) -> void:
+	if snapshot.exists():
+		print("%s has score %s" % [snapshot.get_key(), snapshot.get_child_value("score")])
+	else:
+		print("Nothing at %s" % snapshot.get_path())
+
+func _on_value_changed(snapshot: RealtimeDatabaseSnapshot) -> void:
+	print("Score is now %s" % snapshot.get_value())
+```
+
 <a name="signals"></a>
 
 ## <img src="https://raw.githubusercontent.com/godot-mobile-plugins/godot-firebase/main/addon/src/main/icon.png" width="20"> Signals
@@ -197,6 +240,21 @@ func _on_document_changed(document: FirestoreDocument) -> void:
 | `document_delete_failed` | `error: FirestoreError` | Emitted when a `delete_document` call fails. |
 | `document_changed` | `document: FirestoreDocument` | Emitted whenever a tracked document changes in Firestore (real-time listener). |
 
+### RealtimeDatabase Signals
+
+| Signal | Parameters | Description |
+| :--- | :--- | :--- |
+| `value_written` | `snapshot: RealtimeDatabaseSnapshot` | Emitted when `set_value` or `push_value` succeeds. For `push_value`, the snapshot's key and path include the generated key. |
+| `write_failed` | `error: RealtimeDatabaseError` | Emitted when `set_value` or `push_value` fails. |
+| `children_updated` | `snapshot: RealtimeDatabaseSnapshot` | Emitted when `update_children` succeeds. The snapshot's value holds the updates that were applied. |
+| `update_failed` | `error: RealtimeDatabaseError` | Emitted when `update_children` fails. |
+| `value_removed` | `snapshot: RealtimeDatabaseSnapshot` | Emitted when `remove_value` succeeds. |
+| `remove_failed` | `error: RealtimeDatabaseError` | Emitted when `remove_value` fails. |
+| `value_query_completed` | `snapshot: RealtimeDatabaseSnapshot` | Emitted when `get_value` completes. A location without data gives a snapshot whose `exists()` is `false`. |
+| `value_query_failed` | `error: RealtimeDatabaseError` | Emitted when `get_value` fails (e.g. the device is offline and the value is not cached). |
+| `value_changed` | `snapshot: RealtimeDatabaseSnapshot` | Emitted with the current value when `track_value` starts, and again each time the tracked location changes. |
+| `tracking_failed` | `error: RealtimeDatabaseError` | Emitted when a tracked location can no longer be listened to (e.g. permission denied). Tracking of that path stops. |
+
 <a name="methods"></a>
 
 ## <img src="https://raw.githubusercontent.com/godot-mobile-plugins/godot-firebase/main/addon/src/main/icon.png" width="20"> Methods
@@ -229,6 +287,20 @@ func _on_document_changed(document: FirestoreDocument) -> void:
 | `update_document(document: FirestoreDocument)` | `void` | Updates only the fields present in `document`, leaving all other fields unchanged. Emits `document_updated` or `document_update_failed`. |
 | `delete_document(collection: String, document_id: String)` | `void` | Deletes the document at the specified path. Emits `document_deleted` or `document_delete_failed`. |
 | `track_document(collection: String, document_id: String)` | `void` | Attaches a real-time listener to the specified document. Emits `document_changed` whenever the document is modified in Firestore. |
+
+### RealtimeDatabase Methods
+
+Paths are relative to the database root and use `/` between segments (e.g. `"players/player_1"`); `""` is the root. Paths must not contain `.`, `#`, `$`, `[` or `]`. Values may be `null`, `bool`, `int`, `float`, `String`, `Array`, or `Dictionary` (with `String` keys), nested to any depth.
+
+| Method | Returns | Description |
+| :--- | :---: | :--- |
+| `set_value(path: String, value: Variant)` | `void` | Writes `value` at `path`, replacing any data there. Writing `null` deletes the data. Emits `value_written` or `write_failed`. |
+| `push_value(path: String, value: Variant)` | `void` | Writes `value` under a new, chronologically ordered key generated as a child of `path`. Emits `value_written` (carrying the generated key) or `write_failed`. |
+| `update_children(path: String, values: Dictionary)` | `void` | Updates only the children of `path` named in `values`, leaving the others unchanged. Keys may be relative paths (e.g. `"stats/level"`) to update deeper locations in one atomic write. Emits `children_updated` or `update_failed`. |
+| `get_value(path: String)` | `void` | Reads the value at `path` once. Emits `value_query_completed` or `value_query_failed`. |
+| `remove_value(path: String)` | `void` | Deletes the data at `path` and all of its children. Emits `value_removed` or `remove_failed`. |
+| `track_value(path: String)` | `void` | Starts listening to `path`. Emits `value_changed` with the current value and on every change, or `tracking_failed`. Tracking a path that is already tracked does nothing. |
+| `stop_tracking_value(path: String)` | `void` | Stops listening to `path`. Does nothing if `path` is not tracked. |
 
 <a name="classes"></a>
 
@@ -292,8 +364,34 @@ Extends `RefCounted`. Carries error information emitted by any failed Firestore 
 
 ---
 
+### <img src="https://raw.githubusercontent.com/godot-mobile-plugins/godot-firebase/main/addon/src/main/icon.png" width="16"> RealtimeDatabaseSnapshot
+Extends `RefCounted`. The data at a Realtime Database location, carried by the `RealtimeDatabase` success signals.
+
+| Method | Returns | Description |
+| :--- | :---: | :--- |
+| `get_path()` | `String` | Path of the location, relative to the database root. |
+| `get_key()` | `String` | Last segment of the path; for `push_value` results, the generated key. Empty for the root. |
+| `get_value()` | `Variant` | The value at the location: `null`, `bool`, `int`, `float`, `String`, `Array`, or `Dictionary`. |
+| `get_child_value(key: String)` | `Variant` | The child stored under `key` when the value is a `Dictionary`, otherwise `null`. |
+| `exists()` | `bool` | Whether data exists at the location. |
+| `get_raw_data()` | `Dictionary` | The underlying dictionary (`path`, `key`, `value`, `exists`). |
+
+> **Note:** The Realtime Database stores arrays as objects with integer keys. Data written as an `Array` is usually read back as an `Array`, but sparse arrays come back as a `Dictionary`.
+
+---
+
+### <img src="https://raw.githubusercontent.com/godot-mobile-plugins/godot-firebase/main/addon/src/main/icon.png" width="16"> RealtimeDatabaseError
+Extends `RefCounted`. Carries the error emitted by any failed `RealtimeDatabase` operation (e.g. `write_failed`, `value_query_failed`).
+
+| Method | Returns | Description |
+| :--- | :---: | :--- |
+| `get_path()` | `String` | Path that the failed operation targeted. |
+| `get_error()` | `String` | A human-readable description of the error. |
+
+---
+
 ### <img src="https://raw.githubusercontent.com/godot-mobile-plugins/godot-firebase/main/addon/src/main/icon.png" width="16"> FirebaseModule
-Extends `Node`. Abstract base class for all Firebase feature module nodes (e.g. `FirebaseAuth`, `Firestore`). Handles locating and caching the native plugin singleton, and automatically re-acquires it when the app resumes from the background. All module nodes must be direct children of a `Firebase` node — the editor will display a configuration warning if this requirement is not met.
+Extends `Node`. Abstract base class for all Firebase feature module nodes (e.g. `FirebaseAuth`, `Firestore`, `RealtimeDatabase`). Handles locating and caching the native plugin singleton, and automatically re-acquires it when the app resumes from the background. All module nodes must be direct children of a `Firebase` node — the editor will display a configuration warning if this requirement is not met.
 
 <a name="nodes"></a>
 
@@ -316,11 +414,13 @@ The root node for the entire plugin. Add this node to your main scene or an auto
 | :--- | :---: | :--- |
 | `auth` | `FirebaseAuth` | Reference to the `FirebaseAuth` child node, or `null` if none is present. Updated automatically as children are added or removed. |
 | `firestore` | `Firestore` | Reference to the `Firestore` child node, or `null` if none is present. Updated automatically as children are added or removed. |
+| `database` | `RealtimeDatabase` | Reference to the `RealtimeDatabase` child node, or `null` if none is present. Updated automatically as children are added or removed. |
 
 **Configuration warnings (shown in the Godot editor):**
 - Shown when no `FirebaseAuth` child node is present (authentication features will be unavailable).
 - Shown when more than one `FirebaseAuth` child node is detected (only one is supported at a time).
 - Shown when more than one `Firestore` child node is detected (only one is supported at a time).
+- Shown when more than one `RealtimeDatabase` child node is detected (only one is supported at a time).
 
 ---
 
@@ -344,12 +444,24 @@ Add this node as a direct child of `Firebase` to enable Cloud Firestore. It brid
 
 **Methods:** see [Methods — Firestore](#methods) section above.
 
+---
+
+### <img src="https://raw.githubusercontent.com/godot-mobile-plugins/godot-firebase/main/addon/src/main/icon.png" width="16"> RealtimeDatabase
+**Extends:** `FirebaseModule` → `Node`
+
+Add this node as a direct child of `Firebase` to enable the Firebase Realtime Database. It bridges GDScript signals and method calls to the underlying native Android/iOS Realtime Database SDK via the plugin singleton.
+
+**Signals:** see [Signals — RealtimeDatabase](#signals) section above.
+
+**Methods:** see [Methods — RealtimeDatabase](#methods) section above.
+
 **Scene tree example:**
 ```
 Main (Node)
 └-- Firebase (Firebase)
     ├-- FirebaseAuth (FirebaseAuth)
-    └-- Firestore (Firestore)
+    ├-- Firestore (Firestore)
+    └-- RealtimeDatabase (RealtimeDatabase)
 ```
 
 <a name="platform-specific-notes"></a>
@@ -361,8 +473,9 @@ Main (Node)
 - Log into the [Firebase Console](https://console.firebase.google.com/)
    - Create a Firebase project and register your Android app
 		- Use same unique ID when exporting Godot app
-   - Enable all necessary Firebase features (Email Auth, Google Auth, Firestore, etc.) that you plan to use
+   - Enable all necessary Firebase features (Email Auth, Google Auth, Firestore, Realtime Database, etc.) that you plan to use
    - Download `google-services.json` and place it in your project's `android/build/` directory prior to export
+		- If you use the Realtime Database, create the database first and download the file afterwards, so that it contains the database URL (`firebase_url`)
 - **Troubleshooting:**
 - Logs: `adb logcat | grep 'godot'` (Linux), `adb.exe logcat | select-string "godot"` (Windows)
 - You may find the following resources helpful:
@@ -375,8 +488,9 @@ Main (Node)
 - Follow instructions on [Exporting for iOS](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_ios.html)
 - Log into the [Firebase Console](https://console.firebase.google.com/)
    - Create a Firebase project (or use existing project with Android app) and register your iOS app
-   - Enable all necessary Firebase features (Auth, Firestore, etc.) that you plan to use
+   - Enable all necessary Firebase features (Auth, Firestore, Realtime Database, etc.) that you plan to use
    - Download `GoogleService-Info.plist` and add it to your exported Xcode project
+		- If you use the Realtime Database, create the database first and download the file afterwards, so that it contains `DATABASE_URL`. Without it, `RealtimeDatabase` operations fail with an error.
 - View Xcode logs while running the game for troubleshooting.
 - See [Godot iOS Export Troubleshooting](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_ios.html#troubleshooting).
 
