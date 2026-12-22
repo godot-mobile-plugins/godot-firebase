@@ -209,6 +209,15 @@
 		075063A82F9DCA6900BD141D /* src */ = {
 			isa = PBXGroup;
 			children = (
+				5C0A1E2B3D4F5A6B7C8D9E12 /* main */,
+				073E18702F835E0400D42B57 /* test */,
+			);
+			path = src;
+			sourceTree = "<group>";
+		};
+		5C0A1E2B3D4F5A6B7C8D9E12 /* main */ = {
+			isa = PBXGroup;
+			children = (
 				0750639C2F9DCA6900BD141D /* model */,
 				075063A02F9DCA6900BD141D /* module */,
 				075063A12F9DCA6900BD141D /* firebase_logger.h */,
@@ -219,14 +228,13 @@
 				075063A62F9DCA6900BD141D /* firebase_plugin_bootstrap.mm */,
 				075063A72F9DCA6900BD141D /* firebase_plugin-Bridging-Header.h */,
 			);
-			path = src;
+			path = main;
 			sourceTree = "<group>";
 		};
 		90CAAA8B24E71FF10013969F = {
 			isa = PBXGroup;
 			children = (
 				075063A82F9DCA6900BD141D /* src */,
-				073E18702F835E0400D42B57 /* test */,
 				90CAAA9524E71FF10013969F /* Products */,
 				90CAAAA824E72A8A0013969F /* Frameworks */,
 			);
@@ -431,10 +439,10 @@
 				HEADER_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(CONFIGURATION_TEMP_DIR)/firebase_plugin.build/DerivedSources",
-					"$(SRCROOT)/test/fixtures",
-					"$(SRCROOT)/src",
+					"$(SRCROOT)/src/test/fixtures",
+					"$(SRCROOT)/src/main",
 				);
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -505,7 +513,7 @@
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_OBJC_BRIDGING_HEADER = "src/firebase_plugin-Bridging-Header.h";
+				SWIFT_OBJC_BRIDGING_HEADER = "src/main/firebase_plugin-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.9;
@@ -531,10 +539,10 @@
 				HEADER_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(CONFIGURATION_TEMP_DIR)/firebase_plugin.build/DerivedSources",
-					"$(SRCROOT)/test/fixtures",
-					"$(SRCROOT)/src",
+					"$(SRCROOT)/src/test/fixtures",
+					"$(SRCROOT)/src/main",
 				);
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -596,7 +604,7 @@
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_OBJC_BRIDGING_HEADER = "src/firebase_plugin-Bridging-Header.h";
+				SWIFT_OBJC_BRIDGING_HEADER = "src/main/firebase_plugin-Bridging-Header.h";
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.9;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -655,7 +663,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -709,7 +717,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
@@ -727,9 +735,9 @@
 				GODOT_DIR = "$(SRCROOT)/godot";
 				HEADER_SEARCH_PATHS = (
 					"$(inherited)",
-					"$(SRCROOT)/src",
+					"$(SRCROOT)/src/main",
 				);
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -794,7 +802,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = FIREBASE_PLUGIN_MODULE;
-				SWIFT_OBJC_BRIDGING_HEADER = "src/firebase_plugin-Bridging-Header.h";
+				SWIFT_OBJC_BRIDGING_HEADER = "src/main/firebase_plugin-Bridging-Header.h";
 				SWIFT_OBJC_INTERFACE_HEADER_NAME = "firebase_plugin-Swift.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.9;
@@ -811,9 +819,9 @@
 				GODOT_DIR = "$(SRCROOT)/godot";
 				HEADER_SEARCH_PATHS = (
 					"$(inherited)",
-					"$(SRCROOT)/src",
+					"$(SRCROOT)/src/main",
 				);
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -869,7 +877,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = FIREBASE_PLUGIN_MODULE;
-				SWIFT_OBJC_BRIDGING_HEADER = "src/firebase_plugin-Bridging-Header.h";
+				SWIFT_OBJC_BRIDGING_HEADER = "src/main/firebase_plugin-Bridging-Header.h";
 				SWIFT_OBJC_INTERFACE_HEADER_NAME = "firebase_plugin-Swift.h";
 				SWIFT_VERSION = 5.9;
 				TARGETED_DEVICE_FAMILY = "1,2";

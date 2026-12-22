@@ -1,28 +1,25 @@
 #
-# © 2026-present https://github.com/cengiz-pz
+# Copyright (c) 2026-present Godot Mobile Plugins (https://github.com/godot-mobile-plugins)
 #
-
 name: Android CI
-
 on:
   pull_request:
-    branches: [ main ]
+    branches:
+      - main
     paths:
-      - 'common/config/**'
-      - 'common/**/*.gradle.kts'
-      - 'android/config/**'
-      - 'android/src/**'
-      - 'android/**/*.gradle.kts'
-
+      - common/config/**
+      - common/**/*.gradle.kts
+      - android/config/**
+      - android/src/**
+      - android/**/*.gradle.kts
 jobs:
   android-build-and-test:
     name: Android Build & Tests
     runs-on: ubuntu-22.04
-
     steps:
       # -- Checkout ------------------------------------------------------------
-      - name: Checkout repository
-        uses: actions/checkout@v6
+      - name: Checkout
+        uses: actions/checkout@v7
 
       # -- Node ----------------------------------------------------------------
       - name: Install Node
@@ -65,7 +62,7 @@ jobs:
       # the step above fails (always: true keeps this step active on failure).
       - name: Upload Android test results
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: android-test-results
           path: android/build/test-results/testDebugUnitTest/

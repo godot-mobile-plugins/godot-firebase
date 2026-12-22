@@ -1,42 +1,41 @@
 # frozen_string_literal: true
 
 #
-# © 2026-present https://github.com/cengiz-pz
+# Copyright (c) 2026-present Godot Mobile Plugins (https://github.com/godot-mobile-plugins)
 #
 
 require 'xcodeproj'
 
 def print_usage
-	puts 'Usage: ruby spm_manager.rb -a|-d [--target <name>] [--no-link] <xcodeproj> <url> <version> <product>'
-	puts ''
-	puts 'Options:'
-	puts '  -a              Add the specified SPM dependency to the Xcode project'
-	puts '  -d              Remove the specified SPM dependency from the Xcode project'
-	puts '  --target <name> Xcode target to modify. Defaults to the first target.'
-	puts '  --no-link       Add to packageProductDependencies (compile) but NOT to the'
-	puts '                  Frameworks build phase (link). Use this for static library'
-	puts '                  targets that need to compile against a framework without'
-	puts '                  embedding it — prevents duplicate symbols at link time when'
-	puts '                  the consuming app also links the same framework.'
-	puts ''
-	puts 'Examples:'
-	puts '  # Add to first target, linked (original behaviour):'
-	puts '  ruby spm_manager.rb -a MyApp.xcodeproj https://github.com/firebase-ios-sdk 11.0.0 FirebaseAuth'
-	puts ''
-	puts '  # Add to module target, compile-only (no link) — for static library targets:'
-	puts '  ruby spm_manager.rb -a --target firebase_plugin --no-link \\'
-	puts '      MyApp.xcodeproj https://github.com/firebase-ios-sdk 11.0.0 FirebaseAuth'
-	puts ''
-	puts '  # Add to test target, linked:'
-	puts '  ruby spm_manager.rb -a --target firebase_plugin_tests \\'
-	puts '      MyApp.xcodeproj https://github.com/firebase-ios-sdk 11.0.0 FirebaseAuth'
+	puts <<~USAGE
+			Usage: ruby spm_manager.rb -a|-d [--target <name>] [--no-link] <xcodeproj> <url> <version> <product>
+
+			Options:
+				-a              Add the specified SPM dependency to the Xcode project
+				-d              Remove the specified SPM dependency from the Xcode project
+				--target <name> Xcode target to modify. Defaults to the first target.
+				--no-link       Add to packageProductDependencies (compile) but NOT to the
+												Frameworks build phase (link). Use this for static library
+												targets that need to compile against a framework without
+												embedding it — prevents duplicate symbols at link time when
+												the consuming app also links the same framework.
+
+			Examples:
+				# Add to first target, linked (original behaviour):
+				ruby spm_manager.rb -a MyApp.xcodeproj https://github.com/firebase-ios-sdk 11.0.0 FirebaseAuth
+
+				# Add to module target, compile-only (no link) — for static library targets:
+				ruby spm_manager.rb -a --target firebase_plugin --no-link \\
+						MyApp.xcodeproj https://github.com/firebase-ios-sdk 11.0.0 FirebaseAuth
+
+				# Add to test target, linked:
+				ruby spm_manager.rb -a --target firebase_plugin_tests \\
+						MyApp.xcodeproj https://github.com/firebase-ios-sdk 11.0.0 FirebaseAuth
+	USAGE
 end
 
 # ---------------------------------------------------------------------------
 # Argument parsing
-# Supports optional --target <name> and --no-link flags between the action
-# and the four positional arguments so the script remains backwards-compatible
-# when neither flag is supplied.
 # ---------------------------------------------------------------------------
 
 if ARGV.length < 5
@@ -55,7 +54,7 @@ loop do
 	case remaining[0]
 	when '--target'
 		if remaining[1].nil? || remaining[1].start_with?('-')
-			puts "Error: --target requires a target name argument."
+			puts 'Error: --target requires a target name argument.'
 			puts ''
 			print_usage
 			exit 1
@@ -105,17 +104,17 @@ begin
 
 	# Resolve the target by name when --target is given, else use first target.
 	target =
-		if target_name
-			found = project.targets.find { |t| t.name == target_name }
-			unless found
-				available = project.targets.map(&:name).join(', ')
-				puts "Error: Target '#{target_name}' not found. Available targets: #{available}"
-				exit 1
+			if target_name
+				found = project.targets.find { |t| t.name == target_name }
+				unless found
+					available = project.targets.map(&:name).join(', ')
+					puts "Error: Target '#{target_name}' not found. Available targets: #{available}"
+					exit 1
+				end
+				found
+			else
+				project.targets.first
 			end
-			found
-		else
-			project.targets.first
-		end
 
 	if target.nil?
 		puts 'Error: No targets found in the Xcode project.'
@@ -129,7 +128,7 @@ begin
 
 		if existing_dep
 			puts "Warning: Product dependency '#{product_name}' already exists in " \
-				"target '#{target.name}'. Skipping add.\n\n"
+					"target '#{target.name}'. Skipping add.\n\n"
 		else
 			# Reuse an existing XCRemoteSwiftPackageReference or create one.
 			pkg = project.root_object.package_references.find do |p|
@@ -145,29 +144,25 @@ begin
 				project.root_object.package_references << pkg
 			end
 
-			# Always add to packageProductDependencies (makes the module visible
-			# to the Swift compiler for this target).
+			# Always add to packageProductDependencies
 			ref = project.new(Xcodeproj::Project::Object::XCSwiftPackageProductDependency)
 			ref.product_name = product_name
 			ref.package = pkg
 			target.package_product_dependencies << ref
 
 			if no_link
-				# --no-link: compile-only. Skip adding a PBXBuildFile to the
-				# Frameworks build phase. The Swift compiler resolves the module
-				# through packageProductDependencies; the linker never sees it,
-				# so no symbols are archived into the static library output.
 				puts "Successfully added SPM dependency '#{product_name}' " \
-					"(#{url} @ #{version}) to target '#{target.name}' " \
-					"[compile-only, not linked] in #{File.basename(project_path)}\n\n"
+						"(#{url} @ #{version}) to target '#{target.name}' " \
+						"[compile-only, not linked] in #{File.basename(project_path)}\n\n"
 			else
-				# Default: also add to the Frameworks build phase so the product
-				# is linked into the target's binary (original behaviour).
 				frameworks_phase = target.frameworks_build_phase
-				frameworks_phase.add_file_reference(ref)
+				# Create a new PBXBuildFile that points to the product dependency
+				build_file = project.new(Xcodeproj::Project::Object::PBXBuildFile)
+				build_file.product_ref = ref
+				frameworks_phase.files << build_file
 				puts "Successfully added SPM dependency '#{product_name}' " \
-					"(#{url} @ #{version}) to target '#{target.name}' " \
-					"[compile + link] in #{File.basename(project_path)}\n\n"
+						"(#{url} @ #{version}) to target '#{target.name}' " \
+						"[compile + link] in #{File.basename(project_path)}\n\n"
 			end
 		end
 
@@ -177,7 +172,6 @@ begin
 		end
 
 		if dep_to_remove
-			# Remove from the Frameworks build phase if present.
 			frameworks_phase = target.frameworks_build_phase
 			bf = frameworks_phase.files.find do |f|
 				f.product_ref == dep_to_remove
@@ -189,11 +183,9 @@ begin
 			puts "Removed product dependency '#{product_name}' from target '#{target.name}'."
 		else
 			puts "Warning: Product dependency '#{product_name}' not found in " \
-				"target '#{target.name}'. Skipping.\n\n"
+					"target '#{target.name}'. Skipping.\n\n"
 		end
 
-		# Only remove the shared package reference if no target across the whole
-		# project still depends on it.
 		pkg_to_remove = project.root_object.package_references.find do |p|
 			p.repositoryURL == url
 		end
@@ -215,7 +207,7 @@ begin
 		end
 
 		puts "Successfully removed SPM dependency '#{product_name}' from " \
-			"target '#{target.name}' in #{File.basename(project_path)}\n\n"
+				"target '#{target.name}' in #{File.basename(project_path)}\n\n"
 	end
 
 	project.save

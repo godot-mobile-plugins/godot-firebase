@@ -16,9 +16,9 @@
 #import "FirestoreResult.h"
 
 #import "FirebasePluginSignalEmitter.h"
-#import "app_delegate_service.h"
 #import "firebase_logger.h"
 #import "firebase_plugin-Swift.h"
+#import "godot_app_delegate_service_apple_embedded.h"
 #import "godot_view_controller.h"
 
 #include "FirestoreSignals.h"

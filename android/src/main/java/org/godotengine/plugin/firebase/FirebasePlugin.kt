@@ -16,6 +16,23 @@ import org.godotengine.godot.plugin.UsedByGodot
 import org.godotengine.plugin.firebase.model.FirestoreDocument
 
 
+/**
+ * Godot Android plugin entry point.
+ *
+ * Notes for plugin authors targeting Godot 4.8+:
+ * - Lifecycle: `onMainCreate`, `onMain*` and the activity callbacks run on the host (UI) thread;
+ *   `onGodotSetupCompleted`, `onGodotMainLoopStarted` and `onGodotTerminating` run on the render
+ *   thread. Use `runOnHostThread` / `runOnRenderThread` to switch.
+ * - `Godot.alert()` (and `OS.alert()` from GDScript) now blocks the render thread until the dialog
+ *   is dismissed. Do not call it from the render thread, and expect frame rendering to pause while
+ *   it is shown.
+ * - Remote dependencies returned by the editor plugin's `_get_android_dependencies()` are resolved
+ *   inside the export project's `fusedDepsLib` module (com.android.fused-library), not in the app
+ *   module. Only `platform()` / `enforcedPlatform()` entries stay in the app module.
+ * - With the "gradle_build/minification" export option, R8 keeps every GodotPlugin subclass and
+ *   every `@UsedByGodot` member. Anything else reached via reflection needs a rule in
+ *   `android/config/consumer-rules.pro`.
+ */
 class FirebasePlugin(
     godot: Godot,
 ) : GodotPlugin(godot) {
