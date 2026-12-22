@@ -26,8 +26,12 @@
 // SDL device-type queries
 // ---------------------------------------------------------------------------
 
-extern "C" bool SDL_IsAppleTV(void) { return false; }
-extern "C" bool SDL_IsIPad(void)    { return false; }
+extern "C" bool SDL_IsAppleTV(void) {
+	return false;
+}
+extern "C" bool SDL_IsIPad(void) {
+	return false;
+}
 
 // ---------------------------------------------------------------------------
 // Godot Apple Embedded plugin lifecycle
@@ -36,5 +40,5 @@ extern "C" bool SDL_IsIPad(void)    { return false; }
 // The real implementations live in the Godot plugin bootstrap (registered via
 // GDNATIVE_INIT / GDNATIVE_TERMINATE macros).  In the test process we simply
 // do nothing.
-void godot_apple_embedded_plugins_initialize()   {}
+void godot_apple_embedded_plugins_initialize() {}
 void godot_apple_embedded_plugins_deinitialize() {}
