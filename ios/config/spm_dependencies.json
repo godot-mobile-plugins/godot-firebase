@@ -5,7 +5,8 @@
 		"products": [
 			"FirebaseCore",
 			"FirebaseAuth",
-			"FirebaseFirestore"
+			"FirebaseFirestore",
+			"FirebaseDatabase"
 		]
 	},
 	{

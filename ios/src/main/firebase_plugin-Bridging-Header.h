@@ -8,8 +8,11 @@
 // imported directly by firebase_plugin.mm, which is compiled as Objective-C++.
 // Pulling it into the bridging header would expose those C++ types to the
 // Swift compiler, which does not support them.
+#import "DatabaseSignalEmitting.h"
 #import "FirestoreDocument.h"
 #import "FirestoreError.h"
 #import "FirestoreResult.h"
 #import "GodotFirebaseUser.h"
+#import "RealtimeDatabaseError.h"
+#import "RealtimeDatabaseSnapshot.h"
 #import "SignalEmitting.h"

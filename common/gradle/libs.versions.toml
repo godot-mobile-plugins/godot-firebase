@@ -31,6 +31,7 @@ opengl-api = "gl1.1-android-2.1_r1"
 # module. Only platform()/enforcedPlatform() BOM entries stay in the app module.
 androidx-appcompat = "1.7.1"
 firebase-auth = "24.0.1"
+firebase-database = "23.0.1"
 firebase-firestore = "26.2.0"
 play-services-auth = "21.5.1"
 
@@ -56,6 +57,7 @@ runtime-androidx-appcompat = { module = "androidx.appcompat:appcompat", version.
 runtime-firebase-auth = { module = "com.google.firebase:firebase-auth", version.ref = "firebase-auth" }
 runtime-play-services-auth = { module = "com.google.android.gms:play-services-auth", version.ref = "play-services-auth" }
 runtime-firebase-firestore = { module = "com.google.firebase:firebase-firestore", version.ref = "firebase-firestore" }
+runtime-firebase-database = { module = "com.google.firebase:firebase-database", version.ref = "firebase-database" }
 
 
 [plugins]

@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://bkhy81jy7no4r" path="res://addons/FirebasePlugin/Firebase.gd" id="4_cm0pq"]
 [ext_resource type="Script" uid="uid://cgec82xbmenwh" path="res://addons/FirebasePlugin/module/FirebaseAuth.gd" id="5_fos0i"]
 [ext_resource type="Script" uid="uid://dr2vam11o4ct1" path="res://addons/FirebasePlugin/module/Firestore.gd" id="6_3dxm6"]
+[ext_resource type="Script" uid="uid://bgkjjh1vxd8j8" path="res://addons/FirebasePlugin/module/RealtimeDatabase.gd" id="7_rtdb1"]
 
 [node name="Main" type="Node" unique_id=1123035515]
 script = ExtResource("1_wt50o")
@@ -68,6 +69,7 @@ layout_mode = 2
 current_tab = 1
 tab_0/title = "Auth"
 tab_1/title = "Firestore"
+tab_2/title = "Database"
 
 [node name="AuthTC" type="TabContainer" parent="CanvasLayer/MainContainer/VBoxContainer/ModuleTC" unique_id=140304159]
 visible = false
@@ -259,6 +261,64 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Stop Tracking"
 
+[node name="DatabaseVBC" type="VBoxContainer" parent="CanvasLayer/MainContainer/VBoxContainer/ModuleTC" unique_id=700000107]
+visible = false
+layout_mode = 2
+metadata/_tab_index = 2
+metadata/_tab_name = "Database"
+
+[node name="DatabasePathLE" type="LineEdit" parent="CanvasLayer/MainContainer/VBoxContainer/ModuleTC/DatabaseVBC" unique_id=700000114]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "Path (e.g. players/player_1)"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer/MainContainer/VBoxContainer/ModuleTC/DatabaseVBC" unique_id=700000121]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="LeftVBoxContainer" type="VBoxContainer" parent="CanvasLayer/MainContainer/VBoxContainer/ModuleTC/DatabaseVBC/HBoxContainer" unique_id=700000128]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SetValueButton" type="Button" parent="CanvasLayer/MainContainer/VBoxContainer/ModuleTC/DatabaseVBC/HBoxContainer/LeftVBoxContainer" unique_id=700000135]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Set"
+
+[node name="PushValueButton" type="Button" parent="CanvasLayer/MainContainer/VBoxContainer/ModuleTC/DatabaseVBC/HBoxContainer/LeftVBoxContainer" unique_id=700000142]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Push"
+
+[node name="UpdateChildrenButton" type="Button" parent="CanvasLayer/MainContainer/VBoxContainer/ModuleTC/DatabaseVBC/HBoxContainer/LeftVBoxContainer" unique_id=700000149]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Update"
+
+[node name="GetValueButton" type="Button" parent="CanvasLayer/MainContainer/VBoxContainer/ModuleTC/DatabaseVBC/HBoxContainer/LeftVBoxContainer" unique_id=700000156]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Get"
+
+[node name="RightVBoxContainer" type="VBoxContainer" parent="CanvasLayer/MainContainer/VBoxContainer/ModuleTC/DatabaseVBC/HBoxContainer" unique_id=700000163]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="RemoveValueButton" type="Button" parent="CanvasLayer/MainContainer/VBoxContainer/ModuleTC/DatabaseVBC/HBoxContainer/RightVBoxContainer" unique_id=700000170]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Remove"
+
+[node name="TrackValueButton" type="Button" parent="CanvasLayer/MainContainer/VBoxContainer/ModuleTC/DatabaseVBC/HBoxContainer/RightVBoxContainer" unique_id=700000177]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Track"
+
+[node name="StopTrackingValueButton" type="Button" parent="CanvasLayer/MainContainer/VBoxContainer/ModuleTC/DatabaseVBC/HBoxContainer/RightVBoxContainer" unique_id=700000184]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Stop Tracking"
+
 [node name="RichTextLabel" type="RichTextLabel" parent="CanvasLayer/MainContainer/VBoxContainer" unique_id=2056820444]
 custom_minimum_size = Vector2(0, 210)
 layout_mode = 2
@@ -274,6 +334,9 @@ script = ExtResource("5_fos0i")
 
 [node name="Firestore" type="Node" parent="Firebase" unique_id=1622580617]
 script = ExtResource("6_3dxm6")
+
+[node name="RealtimeDatabase" type="Node" parent="Firebase" unique_id=700000191]
+script = ExtResource("7_rtdb1")
 
 [connection signal="pressed" from="CanvasLayer/MainContainer/VBoxContainer/ModuleTC/AuthTC/SignInUpVBC/HBoxContainer/SignVBC/CreateUserButton" to="." method="_on_create_user_button_pressed"]
 [connection signal="pressed" from="CanvasLayer/MainContainer/VBoxContainer/ModuleTC/AuthTC/SignInUpVBC/HBoxContainer/SignVBC/SignInButton" to="." method="_on_sign_in_button_pressed"]
@@ -313,3 +376,20 @@ script = ExtResource("6_3dxm6")
 [connection signal="document_updated" from="Firebase/Firestore" to="." method="_on_firestore_document_updated"]
 [connection signal="document_write_failed" from="Firebase/Firestore" to="." method="_on_firestore_document_write_failed"]
 [connection signal="document_written" from="Firebase/Firestore" to="." method="_on_firestore_document_written"]
+[connection signal="pressed" from="CanvasLayer/MainContainer/VBoxContainer/ModuleTC/DatabaseVBC/HBoxContainer/LeftVBoxContainer/SetValueButton" to="." method="_on_set_value_button_pressed"]
+[connection signal="pressed" from="CanvasLayer/MainContainer/VBoxContainer/ModuleTC/DatabaseVBC/HBoxContainer/LeftVBoxContainer/PushValueButton" to="." method="_on_push_value_button_pressed"]
+[connection signal="pressed" from="CanvasLayer/MainContainer/VBoxContainer/ModuleTC/DatabaseVBC/HBoxContainer/LeftVBoxContainer/UpdateChildrenButton" to="." method="_on_update_children_button_pressed"]
+[connection signal="pressed" from="CanvasLayer/MainContainer/VBoxContainer/ModuleTC/DatabaseVBC/HBoxContainer/LeftVBoxContainer/GetValueButton" to="." method="_on_get_value_button_pressed"]
+[connection signal="pressed" from="CanvasLayer/MainContainer/VBoxContainer/ModuleTC/DatabaseVBC/HBoxContainer/RightVBoxContainer/RemoveValueButton" to="." method="_on_remove_value_button_pressed"]
+[connection signal="pressed" from="CanvasLayer/MainContainer/VBoxContainer/ModuleTC/DatabaseVBC/HBoxContainer/RightVBoxContainer/TrackValueButton" to="." method="_on_track_value_button_pressed"]
+[connection signal="pressed" from="CanvasLayer/MainContainer/VBoxContainer/ModuleTC/DatabaseVBC/HBoxContainer/RightVBoxContainer/StopTrackingValueButton" to="." method="_on_stop_tracking_value_button_pressed"]
+[connection signal="value_written" from="Firebase/RealtimeDatabase" to="." method="_on_realtime_database_value_written"]
+[connection signal="write_failed" from="Firebase/RealtimeDatabase" to="." method="_on_realtime_database_write_failed"]
+[connection signal="children_updated" from="Firebase/RealtimeDatabase" to="." method="_on_realtime_database_children_updated"]
+[connection signal="update_failed" from="Firebase/RealtimeDatabase" to="." method="_on_realtime_database_update_failed"]
+[connection signal="value_removed" from="Firebase/RealtimeDatabase" to="." method="_on_realtime_database_value_removed"]
+[connection signal="remove_failed" from="Firebase/RealtimeDatabase" to="." method="_on_realtime_database_remove_failed"]
+[connection signal="value_query_completed" from="Firebase/RealtimeDatabase" to="." method="_on_realtime_database_value_query_completed"]
+[connection signal="value_query_failed" from="Firebase/RealtimeDatabase" to="." method="_on_realtime_database_value_query_failed"]
+[connection signal="value_changed" from="Firebase/RealtimeDatabase" to="." method="_on_realtime_database_value_changed"]
+[connection signal="tracking_failed" from="Firebase/RealtimeDatabase" to="." method="_on_realtime_database_tracking_failed"]

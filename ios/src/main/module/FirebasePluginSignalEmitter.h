@@ -4,6 +4,7 @@
 
 #import <Foundation/Foundation.h>
 
+#import "DatabaseSignalEmitting.h"
 #import "GodotFirebaseUser.h"
 #import "SignalEmitting.h"
 
@@ -19,7 +20,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// FirebasePluginSignalEmitter.mm, which is compiled as Objective-C++.
 /// They must never appear here because this header is pulled into the Swift
 /// bridging header, where C++ types are not available.
-@interface FirebasePluginSignalEmitter : NSObject <SignalEmitting>
+@interface FirebasePluginSignalEmitter : NSObject <SignalEmitting, DatabaseSignalEmitting>
 
 - (instancetype)initWithPlugin:(void *)plugin;
 
@@ -45,6 +46,18 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)emitDocumentQueryFailed:(FirestoreError *)error;
 - (void)emitCollectionQueryCompleted:(FirestoreResult *)result;
 - (void)emitCollectionQueryFailed:(FirestoreError *)error;
+
+// Realtime Database signals
+- (void)emitDatabaseValueWritten:(RealtimeDatabaseSnapshot *)snapshot;
+- (void)emitDatabaseWriteFailed:(RealtimeDatabaseError *)error;
+- (void)emitDatabaseChildrenUpdated:(RealtimeDatabaseSnapshot *)snapshot;
+- (void)emitDatabaseUpdateFailed:(RealtimeDatabaseError *)error;
+- (void)emitDatabaseValueRemoved:(RealtimeDatabaseSnapshot *)snapshot;
+- (void)emitDatabaseRemoveFailed:(RealtimeDatabaseError *)error;
+- (void)emitDatabaseValueQueryCompleted:(RealtimeDatabaseSnapshot *)snapshot;
+- (void)emitDatabaseValueQueryFailed:(RealtimeDatabaseError *)error;
+- (void)emitDatabaseValueChanged:(RealtimeDatabaseSnapshot *)snapshot;
+- (void)emitDatabaseTrackingFailed:(RealtimeDatabaseError *)error;
 
 @end
 

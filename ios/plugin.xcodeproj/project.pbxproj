@@ -46,6 +46,17 @@
 		07TEST0012FA000000000021 /* Authentication.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0750639D2F9DCA6900BD141D /* Authentication.swift */; };
 		07TEST0012FA000000000022 /* AuthProviding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07DD23B12F9E495C00AAA676 /* AuthProviding.swift */; };
 		07TEST0012FA000000000023 /* Firestore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07AD64202FA4A996007711D9 /* Firestore.swift */; };
+		0DB000000000000000000004 /* RealtimeDatabaseSnapshot.mm in Sources */ = {isa = PBXBuildFile; fileRef = 0DB000000000000000000003 /* RealtimeDatabaseSnapshot.mm */; };
+		0DB000000000000000000005 /* RealtimeDatabaseSnapshot.mm in Sources */ = {isa = PBXBuildFile; fileRef = 0DB000000000000000000003 /* RealtimeDatabaseSnapshot.mm */; };
+		0DB000000000000000000008 /* RealtimeDatabaseError.mm in Sources */ = {isa = PBXBuildFile; fileRef = 0DB000000000000000000007 /* RealtimeDatabaseError.mm */; };
+		0DB000000000000000000009 /* RealtimeDatabaseError.mm in Sources */ = {isa = PBXBuildFile; fileRef = 0DB000000000000000000007 /* RealtimeDatabaseError.mm */; };
+		0DB00000000000000000000D /* RealtimeDatabase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DB00000000000000000000C /* RealtimeDatabase.swift */; };
+		0DB00000000000000000000E /* RealtimeDatabase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DB00000000000000000000C /* RealtimeDatabase.swift */; };
+		0DB000000000000000000010 /* LiveRealtimeDatabaseBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DB00000000000000000000F /* LiveRealtimeDatabaseBackend.swift */; };
+		0DB000000000000000000012 /* RealtimeDatabaseFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DB000000000000000000011 /* RealtimeDatabaseFixtures.swift */; };
+		0DB000000000000000000014 /* RealtimeDatabaseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DB000000000000000000013 /* RealtimeDatabaseTests.swift */; };
+		0DB0000000000000000000FF /* FirebaseDatabase in Frameworks */ = {isa = PBXBuildFile; productRef = 017790ED52EF10636F1C430C /* FirebaseDatabase */; };
+		582FC34424DCEE060976DA22 /* FirebaseDatabase in Frameworks */ = {isa = PBXBuildFile; productRef = 017790ED52EF10636F1C430C /* FirebaseDatabase */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -112,6 +123,17 @@
 		07E3DF8F2FA54AD2008A26D2 /* FirestoreFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirestoreFixtures.swift; sourceTree = "<group>"; };
 		07E3DF912FA54AF0008A26D2 /* FirestoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirestoreTests.swift; sourceTree = "<group>"; };
 		07STUB0012FA000000000002 /* GodotTestStubs.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = GodotTestStubs.mm; sourceTree = "<group>"; };
+		0DB000000000000000000001 /* VariantConversion.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VariantConversion.h; sourceTree = "<group>"; };
+		0DB000000000000000000002 /* RealtimeDatabaseSnapshot.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RealtimeDatabaseSnapshot.h; sourceTree = "<group>"; };
+		0DB000000000000000000003 /* RealtimeDatabaseSnapshot.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = RealtimeDatabaseSnapshot.mm; sourceTree = "<group>"; };
+		0DB000000000000000000006 /* RealtimeDatabaseError.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RealtimeDatabaseError.h; sourceTree = "<group>"; };
+		0DB000000000000000000007 /* RealtimeDatabaseError.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = RealtimeDatabaseError.mm; sourceTree = "<group>"; };
+		0DB00000000000000000000A /* DatabaseSignalEmitting.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DatabaseSignalEmitting.h; sourceTree = "<group>"; };
+		0DB00000000000000000000B /* RealtimeDatabaseSignals.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RealtimeDatabaseSignals.h; sourceTree = "<group>"; };
+		0DB00000000000000000000C /* RealtimeDatabase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealtimeDatabase.swift; sourceTree = "<group>"; };
+		0DB00000000000000000000F /* LiveRealtimeDatabaseBackend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveRealtimeDatabaseBackend.swift; sourceTree = "<group>"; };
+		0DB000000000000000000011 /* RealtimeDatabaseFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealtimeDatabaseFixtures.swift; sourceTree = "<group>"; };
+		0DB000000000000000000013 /* RealtimeDatabaseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealtimeDatabaseTests.swift; sourceTree = "<group>"; };
 		90CAAA9424E71FF10013969F /* libfirebase_plugin.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libfirebase_plugin.a; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -125,6 +147,7 @@
 				07202E7B2FAB345700C23B75 /* FirebaseFirestore in Frameworks */,
 				07202E7A2FAB345700C23B75 /* FirebaseAuth in Frameworks */,
 				0721C6C12F82639B00A9BA75 /* XCTest.framework in Frameworks */,
+				582FC34424DCEE060976DA22 /* FirebaseDatabase in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -136,6 +159,7 @@
 				07202E772FAB345700C23B75 /* FirebaseFirestore in Frameworks */,
 				07202E762FAB345700C23B75 /* FirebaseAuth in Frameworks */,
 				07202E752FAB345700C23B75 /* FirebaseCore in Frameworks */,
+				0DB0000000000000000000FF /* FirebaseDatabase in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -148,6 +172,7 @@
 				07STUB0012FA000000000002 /* GodotTestStubs.mm */,
 				07E3DF8F2FA54AD2008A26D2 /* FirestoreFixtures.swift */,
 				07DD23AA2F9E492F00AAA676 /* AuthenticationFixtures.swift */,
+				0DB000000000000000000011 /* RealtimeDatabaseFixtures.swift */,
 			);
 			path = fixtures;
 			sourceTree = "<group>";
@@ -163,6 +188,7 @@
 				0705CB382F9E91A0002E9DCC /* GodotFirebaseUser+Testing.swift */,
 				07DD23AC2F9E494100AAA676 /* AuthenticationTests.swift */,
 				07DD23AD2F9E494100AAA676 /* GodotFirebaseUserTests.swift */,
+				0DB000000000000000000013 /* RealtimeDatabaseTests.swift */,
 			);
 			path = unit;
 			sourceTree = "<group>";
@@ -187,6 +213,11 @@
 				07AD64272FA4A9A8007711D9 /* FirestoreResult.mm */,
 				0750639A2F9DCA6900BD141D /* GodotFirebaseUser.h */,
 				0750639B2F9DCA6900BD141D /* GodotFirebaseUser.mm */,
+				0DB000000000000000000001 /* VariantConversion.h */,
+				0DB000000000000000000002 /* RealtimeDatabaseSnapshot.h */,
+				0DB000000000000000000003 /* RealtimeDatabaseSnapshot.mm */,
+				0DB000000000000000000006 /* RealtimeDatabaseError.h */,
+				0DB000000000000000000007 /* RealtimeDatabaseError.mm */,
 			);
 			path = model;
 			sourceTree = "<group>";
@@ -202,6 +233,10 @@
 				0750639D2F9DCA6900BD141D /* Authentication.swift */,
 				0750639E2F9DCA6900BD141D /* FirebasePluginSignalEmitter.h */,
 				0750639F2F9DCA6900BD141D /* FirebasePluginSignalEmitter.mm */,
+				0DB00000000000000000000A /* DatabaseSignalEmitting.h */,
+				0DB00000000000000000000B /* RealtimeDatabaseSignals.h */,
+				0DB00000000000000000000C /* RealtimeDatabase.swift */,
+				0DB00000000000000000000F /* LiveRealtimeDatabaseBackend.swift */,
 			);
 			path = module;
 			sourceTree = "<group>";
@@ -284,6 +319,7 @@
 				5C489A971D1C3DAD1B4E9B96 /* FirebaseAuth */,
 				B109982CFAA6AC62A6538018 /* FirebaseFirestore */,
 				4D144D17A4D4491E0DB853E8 /* GoogleSignIn */,
+				017790ED52EF10636F1C430C /* FirebaseDatabase */,
 			);
 			productName = firebase_plugin_tests;
 			productReference = 0721C69E2F82629000A9BA75 /* firebase_plugin_tests.xctest */;
@@ -307,6 +343,7 @@
 				5C489A971D1C3DAD1B4E9B96 /* FirebaseAuth */,
 				B109982CFAA6AC62A6538018 /* FirebaseFirestore */,
 				4D144D17A4D4491E0DB853E8 /* GoogleSignIn */,
+				017790ED52EF10636F1C430C /* FirebaseDatabase */,
 			);
 			productName = firebase_plugin;
 			productReference = 90CAAA9424E71FF10013969F /* libfirebase_plugin.a */;
@@ -388,6 +425,11 @@
 				07DD23AB2F9E492F00AAA676 /* AuthenticationFixtures.swift in Sources */,
 				07DD23AE2F9E494100AAA676 /* GodotFirebaseUserTests.swift in Sources */,
 				07DD23AF2F9E494100AAA676 /* AuthenticationTests.swift in Sources */,
+				0DB000000000000000000005 /* RealtimeDatabaseSnapshot.mm in Sources */,
+				0DB000000000000000000009 /* RealtimeDatabaseError.mm in Sources */,
+				0DB00000000000000000000E /* RealtimeDatabase.swift in Sources */,
+				0DB000000000000000000012 /* RealtimeDatabaseFixtures.swift in Sources */,
+				0DB000000000000000000014 /* RealtimeDatabaseTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -407,6 +449,10 @@
 				07AD64212FA4A996007711D9 /* Firestore.swift in Sources */,
 				075063AE2F9DCA6900BD141D /* firebase_plugin_bootstrap.mm in Sources */,
 				07DD23B22F9E495C00AAA676 /* AuthProviding.swift in Sources */,
+				0DB000000000000000000004 /* RealtimeDatabaseSnapshot.mm in Sources */,
+				0DB000000000000000000008 /* RealtimeDatabaseError.mm in Sources */,
+				0DB00000000000000000000D /* RealtimeDatabase.swift in Sources */,
+				0DB000000000000000000010 /* LiveRealtimeDatabaseBackend.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -936,6 +982,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		017790ED52EF10636F1C430C /* FirebaseDatabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 242AC6633D13604C2C1C5F9A /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseDatabase;
+		};
 		088139F22FA3C6C73B232B9C /* FirebaseCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 242AC6633D13604C2C1C5F9A /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;

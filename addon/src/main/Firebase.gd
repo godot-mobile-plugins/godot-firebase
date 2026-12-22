@@ -8,6 +8,7 @@ class_name Firebase extends Node
 
 var auth: FirebaseAuth
 var firestore: Firestore
+var database: RealtimeDatabase
 
 
 func _ready() -> void:
@@ -46,6 +47,20 @@ func _process_discovered_child(child: Node) -> void:
 					GmpLogger.log_warn(
 						"Multiple Firestore nodes detected. Only one Firestore node is supported at a time."
 					)
+		elif child is RealtimeDatabase:
+			if database == null:
+				GmpLogger.log_info("Firebase Realtime Database node set.")
+				database = child
+			else:
+				if database == child:
+					GmpLogger.log_warn("Tracked RealtimeDatabase node readded.")
+				else:
+					GmpLogger.log_warn(
+						(
+							"Multiple RealtimeDatabase nodes detected. Only one RealtimeDatabase node is supported"
+							+ " at a time."
+						)
+					)
 		else:
 			GmpLogger.log_error(
 				(
@@ -70,6 +85,16 @@ func _on_child_exiting(child: Node) -> void:
 			else:
 				GmpLogger.log_warn(
 					"A Firestore node is exiting, but it does not match the currently tracked Firestore node."
+				)
+		elif child is RealtimeDatabase:
+			if database == child:
+				database = null
+			else:
+				GmpLogger.log_warn(
+					(
+						"A RealtimeDatabase node is exiting, but it does not match the currently tracked"
+						+ " RealtimeDatabase node."
+					)
 				)
 		else:
 			GmpLogger.log_error(
@@ -100,6 +125,15 @@ func _get_configuration_warnings() -> PackedStringArray:
 	if _firestore_count > 1:
 		warnings.append(
 			"%d Firestore nodes detected. Only one Firestore node is supported at a time." % _firestore_count
+		)
+
+	var _database_count = count_children_of_type(self, RealtimeDatabase)
+	if _database_count > 1:
+		warnings.append(
+			(
+				"%d RealtimeDatabase nodes detected. Only one RealtimeDatabase node is supported at a time."
+				% _database_count
+			)
 		)
 
 	return warnings

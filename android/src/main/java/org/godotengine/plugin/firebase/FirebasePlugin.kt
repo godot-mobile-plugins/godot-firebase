@@ -14,6 +14,7 @@ import org.godotengine.godot.plugin.SignalInfo
 import org.godotengine.godot.plugin.UsedByGodot
 
 import org.godotengine.plugin.firebase.model.FirestoreDocument
+import org.godotengine.plugin.firebase.model.RealtimeDatabaseSnapshot
 
 
 /**
@@ -44,6 +45,7 @@ class FirebasePlugin(
 
     private val auth = Authentication(this)
     private val firestore = Firestore(this)
+    private val database = RealtimeDatabase(this)
 
     override fun onMainCreate(activity: Activity?): View? {
         val act = activity ?: getActivity()
@@ -63,6 +65,7 @@ class FirebasePlugin(
         val signals: MutableSet<SignalInfo> = mutableSetOf()
         signals.addAll(auth.authSignals())
         signals.addAll(firestore.firestoreSignals())
+        signals.addAll(database.databaseSignals())
         Log.d(TAG, "Registering ${signals.size} signals")
                 return signals
     }
@@ -145,4 +148,30 @@ class FirebasePlugin(
     @UsedByGodot
             fun stop_tracking_document(collection: String, documentId: String) =
                 firestore.stopTrackingDocument(collection, documentId)
+
+
+    /**
+     * Realtime Database
+     */
+
+    @UsedByGodot
+    fun database_set_value(request: Dictionary) = database.setValue(RealtimeDatabaseSnapshot(request))
+
+    @UsedByGodot
+    fun database_push_value(request: Dictionary) = database.pushValue(RealtimeDatabaseSnapshot(request))
+
+    @UsedByGodot
+    fun database_update_children(request: Dictionary) = database.updateChildren(RealtimeDatabaseSnapshot(request))
+
+    @UsedByGodot
+    fun database_get_value(path: String) = database.getValue(path)
+
+    @UsedByGodot
+    fun database_remove_value(path: String) = database.removeValue(path)
+
+    @UsedByGodot
+    fun database_track_value(path: String) = database.trackValue(path)
+
+    @UsedByGodot
+    fun database_stop_tracking_value(path: String) = database.stopTrackingValue(path)
 }
