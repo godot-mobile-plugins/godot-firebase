@@ -4,11 +4,16 @@
 package org.godotengine.plugin.firebase
 
 import com.google.firebase.FirebaseApp
+import com.google.firebase.firestore.AggregateQuery
+import com.google.firebase.firestore.AggregateQuerySnapshot
+import com.google.firebase.firestore.AggregateSource
 import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.EventListener
+import com.google.firebase.firestore.FieldPath
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
+import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.SetOptions
 import io.mockk.clearAllMocks
 import io.mockk.every
@@ -17,9 +22,11 @@ import io.mockk.mockkStatic
 import io.mockk.slot
 import io.mockk.unmockkAll
 import io.mockk.verify
+import org.godotengine.godot.Dictionary
 import org.godotengine.plugin.firebase.fixtures.FirestoreFixtures
 import org.godotengine.plugin.firebase.fixtures.Fixtures
 import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
@@ -102,9 +109,9 @@ class FirestoreTest {
     @DisplayName("firestoreSignals()")
     inner class FirestoreSignals {
         @Test
-        @DisplayName("returns eleven signals")
-        fun `returns 11 signals`() {
-            assertEquals(11, firestoreUnderTest.firestoreSignals().size)
+        @DisplayName("returns fourteen signals")
+        fun `returns 14 signals`() {
+            assertEquals(14, firestoreUnderTest.firestoreSignals().size)
         }
 
         @Test
@@ -124,6 +131,9 @@ class FirestoreTest {
                     "document_changed",
                     "collection_query_completed",
                     "collection_query_failed",
+                    "query_completed",
+                    "count_completed",
+                    "query_failed",
                 )
             assertTrue(names.containsAll(expected)) {
                 "Missing signals: ${expected - names}"
@@ -447,6 +457,117 @@ class FirestoreTest {
             firestoreUnderTest.getCollection("leaderboard")
 
             verify { mockFirestoreInstance.collection("leaderboard") }
+        }
+    }
+
+    // =========================================================================
+    // runQuery()
+    // =========================================================================
+
+    @Nested
+    @DisplayName("runQuery()")
+    inner class RunQuery {
+        @Test
+        @DisplayName("emits query_completed with the request id and the documents in query order")
+        fun `emits query_completed in query order`() {
+            val docs =
+                listOf(
+                    FirestoreFixtures.mockDocumentSnapshot(id = "c"),
+                    FirestoreFixtures.mockDocumentSnapshot(id = "a"),
+                    FirestoreFixtures.mockDocumentSnapshot(id = "b"),
+                )
+            every { mockCollection.get() } returns Fixtures.successTask(FirestoreFixtures.mockQuerySnapshot(docs))
+
+            firestoreUnderTest.runQuery("req-1", "profiles", "{}")
+
+            val payload = slot<Dictionary>()
+            verify { mockPlugin.emitGodotSignal("query_completed", capture(payload)) }
+            assertEquals("req-1", payload.captured["request_id"])
+            assertEquals("profiles", payload.captured["collection"])
+            assertArrayEquals(arrayOf("c", "a", "b"), payload.captured["document_ids"] as Array<*>)
+            assertEquals(setOf("a", "b", "c"), (payload.captured["documents"] as Dictionary).keys)
+        }
+
+        @Test
+        @DisplayName("applies the spec to the collection before fetching")
+        fun `applies the spec`() {
+            val query = mockk<Query>()
+            every { mockCollection.whereGreaterThan(any<FieldPath>(), any()) } returns query
+            every { query.limit(any()) } returns query
+            every { query.get() } returns Fixtures.successTask(FirestoreFixtures.mockQuerySnapshot())
+
+            firestoreUnderTest.runQuery("req-1", "profiles", """{"where": [["stars", ">", 5]], "limit": 2}""")
+
+            verify { mockCollection.whereGreaterThan(FieldPath.of("stars"), 5L) }
+            verify { query.limit(2L) }
+            verify { mockPlugin.emitGodotSignal("query_completed", any()) }
+        }
+
+        @Test
+        @DisplayName("emits query_failed with the request id on a Firestore error")
+        fun `emits query_failed on firebase error`() {
+            every { mockCollection.get() } returns Fixtures.failureTask(RuntimeException("Missing index"))
+
+            firestoreUnderTest.runQuery("req-2", "profiles", "{}")
+
+            val payload = slot<Dictionary>()
+            verify { mockPlugin.emitGodotSignal("query_failed", capture(payload)) }
+            assertEquals("req-2", payload.captured["request_id"])
+            assertEquals("profiles", payload.captured["collection"])
+            assertEquals("Missing index", payload.captured["error"])
+            verify(exactly = 0) { mockPlugin.emitGodotSignal("query_completed", any()) }
+        }
+
+        @Test
+        @DisplayName("emits query_failed instead of throwing for an invalid spec")
+        fun `emits query_failed for an invalid spec`() {
+            firestoreUnderTest.runQuery("req-3", "profiles", """{"limit": 0}""")
+
+            val payload = slot<Dictionary>()
+            verify { mockPlugin.emitGodotSignal("query_failed", capture(payload)) }
+            assertEquals("req-3", payload.captured["request_id"])
+            verify(exactly = 0) { mockCollection.get() }
+        }
+    }
+
+    // =========================================================================
+    // runCount()
+    // =========================================================================
+
+    @Nested
+    @DisplayName("runCount()")
+    inner class RunCount {
+        @Test
+        @DisplayName("emits count_completed with the request id and the server count")
+        fun `emits count_completed`() {
+            val aggregate = mockk<AggregateQuery>()
+            val snapshot = mockk<AggregateQuerySnapshot>()
+            every { snapshot.count } returns 42L
+            every { mockCollection.count() } returns aggregate
+            every { aggregate.get(AggregateSource.SERVER) } returns Fixtures.successTask(snapshot)
+
+            firestoreUnderTest.runCount("req-4", "profiles", "{}")
+
+            val payload = slot<Dictionary>()
+            verify { mockPlugin.emitGodotSignal("count_completed", capture(payload)) }
+            assertEquals("req-4", payload.captured["request_id"])
+            assertEquals("profiles", payload.captured["collection"])
+            assertEquals(42L, payload.captured["count"])
+        }
+
+        @Test
+        @DisplayName("emits query_failed with the request id on a Firestore error")
+        fun `emits query_failed on firebase error`() {
+            val aggregate = mockk<AggregateQuery>()
+            every { mockCollection.count() } returns aggregate
+            every { aggregate.get(AggregateSource.SERVER) } returns Fixtures.failureTask(RuntimeException("Offline"))
+
+            firestoreUnderTest.runCount("req-5", "profiles", "{}")
+
+            val payload = slot<Dictionary>()
+            verify { mockPlugin.emitGodotSignal("query_failed", capture(payload)) }
+            assertEquals("req-5", payload.captured["request_id"])
+            verify(exactly = 0) { mockPlugin.emitGodotSignal("count_completed", any()) }
         }
     }
 

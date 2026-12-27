@@ -80,6 +80,20 @@ public protocol FirestoreBackend: AnyObject {
 		completion: @escaping ([String: [String: Any]]?, Error?) -> Void
 	)
 
+	/// Fetch the documents of `collection` that `spec` selects, in query order.
+	func runQuery(
+		collection: String,
+		spec: FirestoreQuerySpec,
+		completion: @escaping ([(id: String, data: [String: Any])]?, Error?) -> Void
+	)
+
+	/// Count on the server the documents of `collection` that `spec` selects.
+	func countQuery(
+		collection: String,
+		spec: FirestoreQuerySpec,
+		completion: @escaping (Int64?, Error?) -> Void
+	)
+
 	/// Attach a real-time snapshot listener to a document.
 	/// - Returns: A `ListenerToken` that must be passed to `removeListener` to detach.
 	@discardableResult
@@ -267,6 +281,70 @@ public protocol FirestoreBackend: AnyObject {
 			result.populateDocuments(documents ?? [:])
 			self.emitter.emitCollectionQueryCompleted(result)
 		}
+	}
+
+	// MARK: - Queries
+
+	/// Runs `queryJson` (see `FirestoreQuerySpec`) on `collection`. The result
+	/// keeps the query's order in `documentIds`, since `documents` is keyed by id.
+	/// Every outcome carries `requestId`, so callers sharing the plugin can tell
+	/// their answers apart.
+	@objc func runQuery(_ requestId: String, collection: String, queryJson: String) {
+		guard let spec = parseQuery(requestId, collection: collection, queryJson: queryJson) else { return }
+
+		backend.runQuery(
+			collection: collection, spec: spec
+		) { [weak self] (documents: [(id: String, data: [String: Any])]?, error: Error?) in
+			guard let self else { return }
+
+			if let error {
+				self.emitQueryFailed(requestId, collection: collection, message: error.localizedDescription)
+				return
+			}
+
+			let rows = documents ?? []
+			let byId = Dictionary(rows.map { ($0.id, $0.data) }, uniquingKeysWith: { first, _ in first })
+			let result = FirestoreResult(collection: collection, documents: nil)
+			result.populateDocuments(byId)
+			result.populateDocumentIds(rows.map { $0.id })
+			self.emitter.emitQueryCompleted(requestId, result: result)
+		}
+	}
+
+	/// Counts on the server the documents of `collection` that `queryJson` selects.
+	@objc func runCount(_ requestId: String, collection: String, queryJson: String) {
+		guard let spec = parseQuery(requestId, collection: collection, queryJson: queryJson) else { return }
+
+		backend.countQuery(collection: collection, spec: spec) { [weak self] (count: Int64?, error: Error?) in
+			guard let self else { return }
+
+			if let error {
+				self.emitQueryFailed(requestId, collection: collection, message: error.localizedDescription)
+				return
+			}
+
+			self.emitter.emitCountCompleted(requestId, collection: collection, count: count ?? 0)
+		}
+	}
+
+	// The SDK raises an Objective-C exception, which Swift cannot catch, on a
+	// malformed spec or collection path, so both are checked here and fail as
+	// query_failed instead.
+	private func parseQuery(_ requestId: String, collection: String, queryJson: String) -> FirestoreQuerySpec? {
+		do {
+			let spec = try FirestoreQuerySpec.parse(queryJson)
+			guard FirestoreQuerySpec.isValidCollectionPath(collection) else {
+				throw FirestoreQuerySpec.InvalidQuery(message: "Invalid query: invalid collection path '\(collection)'")
+			}
+			return spec
+		} catch {
+			emitQueryFailed(requestId, collection: collection, message: error.localizedDescription)
+			return nil
+		}
+	}
+
+	private func emitQueryFailed(_ requestId: String, collection: String, message: String) {
+		emitter.emitQueryFailed(requestId, error: FirestoreError(collection: collection, documentId: nil, error: message))
 	}
 
 	// MARK: - Real-time Listeners

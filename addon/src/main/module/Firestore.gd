@@ -17,6 +17,12 @@ signal document_query_completed(result: FirestoreDocument)
 signal document_query_failed(error: FirestoreError)
 signal collection_query_completed(result: FirestoreResult)
 signal collection_query_failed(error: FirestoreError)
+signal query_completed(request_id: String, result: FirestoreResult)
+signal count_completed(request_id: String, count: int)
+signal query_failed(request_id: String, error: FirestoreError)
+
+const REQUEST_ID_PROPERTY := &"request_id"
+const COUNT_PROPERTY := &"count"
 
 
 func _connect_signals() -> void:
@@ -33,6 +39,9 @@ func _connect_signals() -> void:
 	_plugin_singleton.connect(String(document_query_failed.get_name()), _on_document_query_failed)
 	_plugin_singleton.connect(String(collection_query_completed.get_name()), _on_collection_query_completed)
 	_plugin_singleton.connect(String(collection_query_failed.get_name()), _on_collection_query_failed)
+	_plugin_singleton.connect(String(query_completed.get_name()), _on_query_completed)
+	_plugin_singleton.connect(String(count_completed.get_name()), _on_count_completed)
+	_plugin_singleton.connect(String(query_failed.get_name()), _on_query_failed)
 
 
 func add_document(document: FirestoreDocument) -> void:
@@ -53,6 +62,21 @@ func get_document(collection: String, documentId: String) -> void:
 func get_collection(collection: String) -> void:
 	if _plugin_singleton:
 		_plugin_singleton.get_collection(collection)
+
+
+# [param query] may hold "where" ([field, op, value] lists; op is "==", "<", "<=", ">", ">=" or "in"),
+# "order_by" ([field, "asc" or "desc"] lists) and "limit" (a positive int). The field "__name__" is the
+# document id. The answer is query_completed or query_failed, tagged with [param request_id].
+func run_query(request_id: String, collection: String, query: Dictionary = {}) -> void:
+	if _plugin_singleton:
+		_plugin_singleton.run_query(request_id, collection, JSON.stringify(query))
+
+
+# Counts the documents [param query] matches on the server (its "limit", if any, caps the count)
+# without downloading them. The answer is count_completed or query_failed.
+func run_count(request_id: String, collection: String, query: Dictionary = {}) -> void:
+	if _plugin_singleton:
+		_plugin_singleton.run_count(request_id, collection, JSON.stringify(query))
 
 
 func update_document(document: FirestoreDocument) -> void:
@@ -117,3 +141,15 @@ func _on_collection_query_completed(result: Dictionary) -> void:
 
 func _on_collection_query_failed(error: Dictionary) -> void:
 	emit_signal(collection_query_failed.get_name(), FirestoreError.new(error))
+
+
+func _on_query_completed(result: Dictionary) -> void:
+	emit_signal(query_completed.get_name(), result.get(REQUEST_ID_PROPERTY, ""), FirestoreResult.new(result))
+
+
+func _on_count_completed(result: Dictionary) -> void:
+	emit_signal(count_completed.get_name(), result.get(REQUEST_ID_PROPERTY, ""), int(result.get(COUNT_PROPERTY, 0)))
+
+
+func _on_query_failed(error: Dictionary) -> void:
+	emit_signal(query_failed.get_name(), error.get(REQUEST_ID_PROPERTY, ""), FirestoreError.new(error))

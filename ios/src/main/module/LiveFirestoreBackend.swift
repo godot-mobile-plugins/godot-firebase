@@ -94,6 +94,34 @@ final class LiveFirestoreBackend: FirestoreBackend {
 		}
 	}
 
+	func runQuery(
+		collection: String,
+		spec: FirestoreQuerySpec,
+		completion: @escaping ([(id: String, data: [String: Any])]?, Error?) -> Void
+	) {
+		query(collection, spec).getDocuments { snapshot, error in
+			if let error {
+				completion(nil, error)
+			} else {
+				completion(snapshot?.documents.map { (id: $0.documentID, data: $0.data()) } ?? [], nil)
+			}
+		}
+	}
+
+	func countQuery(
+		collection: String,
+		spec: FirestoreQuerySpec,
+		completion: @escaping (Int64?, Error?) -> Void
+	) {
+		query(collection, spec).count.getAggregation(source: .server) { snapshot, error in
+			if let error {
+				completion(nil, error)
+			} else {
+				completion(snapshot?.count.int64Value ?? 0, nil)
+			}
+		}
+	}
+
 	@discardableResult
 	func addSnapshotListener(
 		collection: String,
@@ -132,4 +160,45 @@ final class LiveFirestoreBackend: FirestoreBackend {
 	// MARK: - Private
 
 	private static var registrationKey: UInt8 = 0
+
+	// `spec` was validated by `FirestoreQuerySpec.parse`, so none of these
+	// calls raises.
+	private func query(_ collection: String, _ spec: FirestoreQuerySpec) -> Query {
+		var query: Query = db.collection(collection)
+		for filter in spec.filters {
+			query = filtered(query, by: filter)
+		}
+		for order in spec.orders {
+			query = query.order(by: fieldPath(order.field), descending: order.descending)
+		}
+		if let limit = spec.limit {
+			query = query.limit(to: limit)
+		}
+		return query
+	}
+
+	private func filtered(_ query: Query, by filter: FirestoreQuerySpec.Filter) -> Query {
+		let path = fieldPath(filter.field)
+		switch filter.op {
+		case FirestoreQuerySpec.isIn:
+			return query.whereField(path, in: filter.value as? [Any] ?? [])
+		case "<":
+			return query.whereField(path, isLessThan: filter.value)
+		case "<=":
+			return query.whereField(path, isLessThanOrEqualTo: filter.value)
+		case ">":
+			return query.whereField(path, isGreaterThan: filter.value)
+		case ">=":
+			return query.whereField(path, isGreaterThanOrEqualTo: filter.value)
+		default:
+			return query.whereField(path, isEqualTo: filter.value)
+		}
+	}
+
+	private func fieldPath(_ field: String) -> FieldPath {
+		if field == FirestoreQuerySpec.documentIdField {
+			return FieldPath.documentID()
+		}
+		return FieldPath(field.components(separatedBy: "."))
+	}
 }

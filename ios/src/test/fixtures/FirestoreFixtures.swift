@@ -12,6 +12,12 @@ import XCTest
 /// assert on outcomes without needing a live Godot object.
 final class MockFirestoreEmitter: NSObject, SignalEmitting {
 
+	struct CountResult {
+		let requestId: String
+		let collection: String
+		let count: Int64
+	}
+
 	// -----------------------------------------------------------------------
 	// MARK: Captured Firestore signals
 	// -----------------------------------------------------------------------
@@ -27,6 +33,9 @@ final class MockFirestoreEmitter: NSObject, SignalEmitting {
 	private(set) var documentQueryFailures: [FirestoreError] = []
 	private(set) var collectionQueryResults: [FirestoreResult] = []
 	private(set) var collectionQueryFailures: [FirestoreError] = []
+	private(set) var queryResults: [(requestId: String, result: FirestoreResult)] = []
+	private(set) var countResults: [CountResult] = []
+	private(set) var queryFailures: [(requestId: String, error: FirestoreError)] = []
 
 	// Convenience last-value accessors
 	var lastDocumentWritten: FirestoreDocument? { documentsWritten.last }
@@ -53,6 +62,9 @@ final class MockFirestoreEmitter: NSObject, SignalEmitting {
 		documentQueryFailures     = []
 		collectionQueryResults    = []
 		collectionQueryFailures   = []
+		queryResults              = []
+		countResults              = []
+		queryFailures             = []
 	}
 
 	// -----------------------------------------------------------------------
@@ -83,6 +95,18 @@ final class MockFirestoreEmitter: NSObject, SignalEmitting {
 	func emitDocumentQueryFailed(_ error: FirestoreError) { documentQueryFailures.append(error) }
 	func emitCollectionQueryCompleted(_ result: FirestoreResult) { collectionQueryResults.append(result) }
 	func emitCollectionQueryFailed(_ error: FirestoreError) { collectionQueryFailures.append(error) }
+
+	func emitQueryCompleted(_ requestId: String, result: FirestoreResult) {
+		queryResults.append((requestId, result))
+	}
+
+	func emitCountCompleted(_ requestId: String, collection: String, count: Int64) {
+		countResults.append(CountResult(requestId: requestId, collection: collection, count: count))
+	}
+
+	func emitQueryFailed(_ requestId: String, error: FirestoreError) {
+		queryFailures.append((requestId, error))
+	}
 }
 
 // MARK: - MockFirestoreBackend
@@ -126,6 +150,21 @@ final class MockFirestoreBackend: FirestoreBackend {
 	/// Data returned by `getCollection` on success, keyed by document ID.
 	var collectionData: [String: [String: Any]] = [:]
 
+	/// Non-nil → `runQuery` completion delivers this error.
+	var runQueryError: Error?
+
+	/// Documents returned by `runQuery` on success, in query order.
+	var queryRows: [(id: String, data: [String: Any])] = []
+
+	/// Non-nil → `countQuery` completion delivers this error.
+	var countQueryError: Error?
+
+	/// Count returned by `countQuery` on success.
+	var queryCount: Int64 = 0
+
+	/// The spec of the last `runQuery` or `countQuery` call.
+	private(set) var lastQuerySpec: FirestoreQuerySpec?
+
 	// -----------------------------------------------------------------------
 	// MARK: Snapshot listener control
 	// -----------------------------------------------------------------------
@@ -159,6 +198,8 @@ final class MockFirestoreBackend: FirestoreBackend {
 	private(set) var deleteDocumentCallCount = 0
 	private(set) var getDocumentCallCount    = 0
 	private(set) var getCollectionCallCount  = 0
+	private(set) var runQueryCallCount       = 0
+	private(set) var countQueryCallCount     = 0
 	private(set) var addListenerCallCount    = 0
 	private(set) var removeListenerCallCount = 0
 
@@ -229,6 +270,34 @@ final class MockFirestoreBackend: FirestoreBackend {
 			completion(nil, error)
 		} else {
 			completion(collectionData, nil)
+		}
+	}
+
+	func runQuery(
+		collection: String,
+		spec: FirestoreQuerySpec,
+		completion: @escaping ([(id: String, data: [String: Any])]?, Error?) -> Void
+	) {
+		runQueryCallCount += 1
+		lastQuerySpec = spec
+		if let error = runQueryError {
+			completion(nil, error)
+		} else {
+			completion(queryRows, nil)
+		}
+	}
+
+	func countQuery(
+		collection: String,
+		spec: FirestoreQuerySpec,
+		completion: @escaping (Int64?, Error?) -> Void
+	) {
+		countQueryCallCount += 1
+		lastQuerySpec = spec
+		if let error = countQueryError {
+			completion(nil, error)
+		} else {
+			completion(queryCount, nil)
 		}
 	}
 

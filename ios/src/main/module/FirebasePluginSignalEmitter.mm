@@ -58,7 +58,15 @@ static const MethodInfo FIRESTORE_SIGNALS[] = { MethodInfo(SIGNAL_DOCUMENT_WRITT
 	MethodInfo(SIGNAL_DOCUMENT_QUERY_COMPLETED, PropertyInfo(Variant::DICTIONARY, "a_document")),
 	MethodInfo(SIGNAL_DOCUMENT_QUERY_FAILED, PropertyInfo(Variant::DICTIONARY, "a_error")),
 	MethodInfo(SIGNAL_COLLECTION_QUERY_COMPLETED, PropertyInfo(Variant::DICTIONARY, "a_result")),
-	MethodInfo(SIGNAL_COLLECTION_QUERY_FAILED, PropertyInfo(Variant::DICTIONARY, "a_error")) };
+	MethodInfo(SIGNAL_COLLECTION_QUERY_FAILED, PropertyInfo(Variant::DICTIONARY, "a_error")),
+	MethodInfo(SIGNAL_QUERY_COMPLETED, PropertyInfo(Variant::DICTIONARY, "a_result")),
+	MethodInfo(SIGNAL_COUNT_COMPLETED, PropertyInfo(Variant::DICTIONARY, "a_result")),
+	MethodInfo(SIGNAL_QUERY_FAILED, PropertyInfo(Variant::DICTIONARY, "a_error")) };
+
+// Extra keys of the run_query / run_count payloads.
+static const String QUERY_REQUEST_ID_PROPERTY = "request_id";
+static const String QUERY_COLLECTION_PROPERTY = "collection";
+static const String QUERY_COUNT_PROPERTY = "count";
 
 static const MethodInfo DATABASE_SIGNALS[] = { MethodInfo(SIGNAL_DATABASE_VALUE_WRITTEN,
 													   PropertyInfo(Variant::DICTIONARY, "a_snapshot")),
@@ -170,6 +178,27 @@ static const MethodInfo DATABASE_SIGNALS[] = { MethodInfo(SIGNAL_DATABASE_VALUE_
 
 - (void)emitCollectionQueryFailed:(FirestoreError *)error {
 	self.plugin->emit_signal(SIGNAL_COLLECTION_QUERY_FAILED, *(Dictionary *)[error getRawData]);
+}
+
+// The payloads copy the model's data, so the model keeps no request id.
+- (void)emitQueryCompleted:(NSString *)requestId result:(FirestoreResult *)result {
+	Dictionary data = ((Dictionary *)[result getRawData])->duplicate();
+	data[QUERY_REQUEST_ID_PROPERTY] = String::utf8([requestId UTF8String]);
+	self.plugin->emit_signal(SIGNAL_QUERY_COMPLETED, data);
+}
+
+- (void)emitCountCompleted:(NSString *)requestId collection:(NSString *)collection count:(int64_t)count {
+	Dictionary data;
+	data[QUERY_REQUEST_ID_PROPERTY] = String::utf8([requestId UTF8String]);
+	data[QUERY_COLLECTION_PROPERTY] = String::utf8([collection UTF8String]);
+	data[QUERY_COUNT_PROPERTY] = count;
+	self.plugin->emit_signal(SIGNAL_COUNT_COMPLETED, data);
+}
+
+- (void)emitQueryFailed:(NSString *)requestId error:(FirestoreError *)error {
+	Dictionary data = ((Dictionary *)[error getRawData])->duplicate();
+	data[QUERY_REQUEST_ID_PROPERTY] = String::utf8([requestId UTF8String]);
+	self.plugin->emit_signal(SIGNAL_QUERY_FAILED, data);
 }
 
 + (const MethodInfo *)getFirestoreSignals {

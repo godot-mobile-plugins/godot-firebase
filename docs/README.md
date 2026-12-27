@@ -29,7 +29,7 @@ A Godot plugin that provides a unified GDScript interface for **Firebase** servi
 - **Firebase Authentication** — email/password, Google Sign-In, and anonymous sign-in
 - **User Management** — create accounts, sign in/out, delete users, send verification and password-reset emails
 - **Account Linking** — link anonymous accounts to Google credentials
-- **Cloud Firestore** — add, set, get, update, and delete documents; query entire collections; and subscribe to real-time document change notifications
+- **Cloud Firestore** — add, set, get, update, and delete documents; query entire collections; filter, order, limit, and count documents on the server; and subscribe to real-time document change notifications
 - **Typed Firestore Results** — all Firestore responses are wrapped in `FirestoreDocument`, `FirestoreResult`, or `FirestoreError` objects rather than raw dictionaries
 - **Firebase Realtime Database** — set, push, update, read, and remove values at any database path, and track locations for real-time changes
 - **Typed Realtime Database Results** — values arrive as `RealtimeDatabaseSnapshot` objects and failures as `RealtimeDatabaseError` objects
@@ -251,6 +251,9 @@ func _on_value_changed(snapshot: RealtimeDatabaseSnapshot) -> void:
 | `document_query_failed` | `error: FirestoreError` | Emitted when a `get_document` call fails. |
 | `collection_query_completed` | `result: FirestoreResult` | Emitted when a `get_collection` call succeeds. Returns a `FirestoreResult` containing all documents in the collection. |
 | `collection_query_failed` | `error: FirestoreError` | Emitted when a `get_collection` call fails. |
+| `query_completed` | `request_id: String, result: FirestoreResult` | Emitted when a `run_query` call succeeds. `result.get_all_document_ids()` lists the matching documents in query order. |
+| `count_completed` | `request_id: String, count: int` | Emitted when a `run_count` call succeeds, with the number of matching documents. |
+| `query_failed` | `request_id: String, error: FirestoreError` | Emitted when a `run_query` or `run_count` call fails, including when the query itself is invalid. |
 | `document_updated` | `document: FirestoreDocument` | Emitted when an `update_document` call succeeds. Returns the updated document. |
 | `document_update_failed` | `error: FirestoreError` | Emitted when an `update_document` call fails. |
 | `document_deleted` | `document: FirestoreDocument` | Emitted when a `delete_document` call succeeds. Returns the document that was deleted. |
@@ -301,9 +304,27 @@ func _on_value_changed(snapshot: RealtimeDatabaseSnapshot) -> void:
 | `set_document_with_merge(document: FirestoreDocument)` | `void` | Writes a document with merge enabled — existing fields not present in `document` are preserved. Emits `document_written` or `document_write_failed`. |
 | `get_document(collection: String, document_id: String)` | `void` | Fetches a single document by collection and ID. Emits `document_query_completed` or `document_query_failed`. |
 | `get_collection(collection: String)` | `void` | Fetches all documents in the specified collection. Emits `collection_query_completed` or `collection_query_failed`. |
+| `run_query(request_id: String, collection: String, query: Dictionary = {})` | `void` | Fetches the documents that match `query` (see [Query format](#query-format)). Emits `query_completed` or `query_failed` with the same `request_id`. |
+| `run_count(request_id: String, collection: String, query: Dictionary = {})` | `void` | Counts the documents that match `query` on the server without downloading them. Firestore bills one document read per batch of up to 1,000 matches. Emits `count_completed` or `query_failed` with the same `request_id`. |
 | `update_document(document: FirestoreDocument)` | `void` | Updates only the fields present in `document`, leaving all other fields unchanged. Emits `document_updated` or `document_update_failed`. |
 | `delete_document(collection: String, document_id: String)` | `void` | Deletes the document at the specified path. Emits `document_deleted` or `document_delete_failed`. |
 | `track_document(collection: String, document_id: String)` | `void` | Attaches a real-time listener to the specified document. Emits `document_changed` whenever the document is modified in Firestore. |
+
+#### Query format
+
+`run_query` and `run_count` take a dictionary with any of these keys:
+
+| Key | Value | Example |
+| :--- | :--- | :--- |
+| `where` | A list of `[field, operator, value]` filters that must all match. The operator is `==`, `<`, `<=`, `>`, `>=`, or `in` (with a list of up to 30 values). | `[["country", "==", "RO"], ["stars", ">", 10]]` |
+| `order_by` | A list of `[field, direction]` pairs, where the direction is `asc` or `desc`. | `[["stars", "desc"]]` |
+| `limit` | The most documents to return, as a positive int. | `100` |
+
+Use `__name__` as the field to filter or order by document ID, and dots to reach nested fields (`stats.level`). An invalid query emits `query_failed` instead of crashing. A query that mixes filters and orders on different fields may need a composite index; Firestore's error message links to the console page that creates it.
+
+```gdscript
+firestore.run_query("top", "players", {"order_by": [["score", "desc"]], "limit": 10})
+```
 
 ### RealtimeDatabase Methods
 
@@ -360,11 +381,11 @@ Extends `RefCounted`. Represents a single Firestore document — its collection 
 ---
 
 ### <img src="https://raw.githubusercontent.com/godot-mobile-plugins/godot-firebase/main/addon/src/main/icon.png" width="16"> FirestoreResult
-Extends `RefCounted`. Wraps the response from a collection query (`get_collection`). Provides access to every document returned, either by iterating all IDs or by fetching a specific document by ID.
+Extends `RefCounted`. Wraps the response from a collection query (`get_collection` or `run_query`). Provides access to every document returned, either by iterating all IDs or by fetching a specific document by ID.
 
 | Method | Returns | Description |
 | :--- | :---: | :--- |
-| `get_all_document_ids()` | `Array[String]` | Returns an array of all document IDs in this result set. |
+| `get_all_document_ids()` | `Array[String]` | Returns an array of all document IDs in this result set, in query order for a `run_query` result. |
 | `get_document(document_id: String)` | `FirestoreDocument` | Returns the `FirestoreDocument` for the given ID, or `null` if not found. |
 | `get_documents()` | `Dictionary` | Returns the full dictionary of all documents, keyed by document ID. |
 | `set_documents(a_documents: Dictionary)` | `void` | Replaces the internal document map with the provided dictionary. |

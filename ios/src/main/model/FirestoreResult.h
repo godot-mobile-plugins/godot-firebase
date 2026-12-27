@@ -40,6 +40,13 @@ NS_ASSUME_NONNULL_BEGIN
 /// The document stored under `documentId`, or nil.
 - (nullable FirestoreDocument *)documentWithId:(NSString *)documentId;
 
+/// Stores the documents' ids in query order: `documents` is keyed by id, so
+/// it cannot keep the order of an ordered query.
+- (void)populateDocumentIds:(NSArray<NSString *> *)documentIds NS_SWIFT_NAME(populateDocumentIds(_:));
+
+/// The ids stored by populateDocumentIds:, or an empty array.
+- (NSArray<NSString *> *)documentIds;
+
 @end
 
 NS_ASSUME_NONNULL_END
