@@ -171,6 +171,37 @@ final class GodotFirebaseUserTests: XCTestCase {
 	}
 
 	// -----------------------------------------------------------------------
+	// MARK: Non-ASCII text
+	//
+	// Each value goes into the Godot Dictionary and back, so a setter that
+	// decodes the UTF-8 bytes as Latin-1 turns "Zoë" into "ZoÃ«".
+	// -----------------------------------------------------------------------
+
+	func test_setUserId_keepsNonAsciiCharacters() {
+		let user = GodotFirebaseUser()
+		user.userId = "uid-ü"
+		XCTAssertEqual(user.userId, "uid-ü")
+	}
+
+	func test_setName_keepsNonAsciiCharacters() {
+		let user = GodotFirebaseUser()
+		user.name = "Zoë"
+		XCTAssertEqual(user.name, "Zoë")
+	}
+
+	func test_setEmail_keepsNonAsciiCharacters() {
+		let user = GodotFirebaseUser()
+		user.email = "zoë@exemple.fr"
+		XCTAssertEqual(user.email, "zoë@exemple.fr")
+	}
+
+	func test_setPhotoUrl_keepsNonAsciiCharacters() {
+		let user = GodotFirebaseUser()
+		user.photoUrl = "https://example.com/zoë.png"
+		XCTAssertEqual(user.photoUrl, "https://example.com/zoë.png")
+	}
+
+	// -----------------------------------------------------------------------
 	// MARK: rawDataDictionary
 	//
 	// GodotFirebaseUser.getRawData() returns a void * to a Godot C++ Dictionary,

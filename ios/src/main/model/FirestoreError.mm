@@ -40,7 +40,7 @@ static const String GFBErrorProperty = "error";
 }
 
 - (void)setCollection:(NSString *)collection {
-	_data[GFBCollectionProperty] = [collection UTF8String];
+	_data[GFBCollectionProperty] = String::utf8([collection UTF8String]);
 }
 
 - (NSString *)documentId {
@@ -50,7 +50,7 @@ static const String GFBErrorProperty = "error";
 }
 
 - (void)setDocumentId:(NSString *)documentId {
-	_data[GFBDocumentIdProperty] = [documentId UTF8String];
+	_data[GFBDocumentIdProperty] = String::utf8([documentId UTF8String]);
 }
 
 - (NSString *)error {
@@ -61,7 +61,7 @@ static const String GFBErrorProperty = "error";
 
 - (void)setError:(NSString *)error {
 	if (error != nil) {
-		_data[GFBErrorProperty] = [error UTF8String];
+		_data[GFBErrorProperty] = String::utf8([error UTF8String]);
 	}
 }
 

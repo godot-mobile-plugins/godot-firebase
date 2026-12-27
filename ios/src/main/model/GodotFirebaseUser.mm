@@ -67,7 +67,7 @@ static const String GFBIsAnonymousProperty = "is_anonymous";
 
 - (void)setUserId:(NSString *)userId {
 	if (userId != nil) {
-		_data[GFBUserIdProperty] = [userId UTF8String];
+		_data[GFBUserIdProperty] = String::utf8([userId UTF8String]);
 	}
 }
 
@@ -79,7 +79,7 @@ static const String GFBIsAnonymousProperty = "is_anonymous";
 
 - (void)setName:(NSString *)name {
 	if (name != nil) {
-		_data[GFBNameProperty] = [name UTF8String];
+		_data[GFBNameProperty] = String::utf8([name UTF8String]);
 	}
 }
 
@@ -91,7 +91,7 @@ static const String GFBIsAnonymousProperty = "is_anonymous";
 
 - (void)setEmail:(NSString *)email {
 	if (email != nil) {
-		_data[GFBEmailProperty] = [email UTF8String];
+		_data[GFBEmailProperty] = String::utf8([email UTF8String]);
 	}
 }
 
@@ -103,7 +103,7 @@ static const String GFBIsAnonymousProperty = "is_anonymous";
 
 - (void)setPhotoUrl:(NSString *)photoUrl {
 	if (photoUrl != nil) {
-		_data[GFBPhotoUrlProperty] = [photoUrl UTF8String];
+		_data[GFBPhotoUrlProperty] = String::utf8([photoUrl UTF8String]);
 	}
 }
 
