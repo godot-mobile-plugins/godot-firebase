@@ -76,9 +76,11 @@ extension FirestoreTests {
 	func test_getCollection_nonAsciiDocumentId_findsDocumentFields() {
 		backend.collectionData = ["zoë": ["name": "Zoë"]]
 
-		sut.getCollection(FirestoreFixtures.defaultCollection)
+		sut.getCollection("équipes")
 
 		let document = emitter.lastCollectionQueryResult?.document(withId: "zoë")
+		XCTAssertEqual(document?.collection, "équipes")
+		XCTAssertEqual(document?.documentId, "zoë")
 		XCTAssertEqual(document?.documentDataAsDictionary()["name"] as? String, "Zoë")
 	}
 
