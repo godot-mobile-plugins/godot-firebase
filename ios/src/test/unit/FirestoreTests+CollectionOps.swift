@@ -38,6 +38,14 @@ extension FirestoreTests {
 		XCTAssertEqual(emitter.lastCollectionQueryResult?.collection, "orders")
 	}
 
+	func test_getCollection_emittedResult_keepsNonAsciiCollection() {
+		backend.collectionData = ["doc-1": ["name": "Alice"]]
+
+		sut.getCollection("équipes")
+
+		XCTAssertEqual(emitter.lastCollectionQueryResult?.collection, "équipes")
+	}
+
 	func test_getCollection_emittedResult_containsAllDocumentIds() {
 		backend.collectionData = [
 			"doc-1": ["name": "Alice"],
@@ -47,10 +55,31 @@ extension FirestoreTests {
 
 		sut.getCollection(FirestoreFixtures.defaultCollection)
 
-		// The documents field is a Godot Dictionary (void *); we verify via
-		// the ObjC getRawData pointer indirectly — checking that collection is
-		// correct is the safe cross-language assertion here.
-		XCTAssertEqual(emitter.collectionQueryResults.count, 1)
+		let result = emitter.lastCollectionQueryResult
+		for (documentId, name) in ["doc-1": "Alice", "doc-2": "Bob", "doc-3": "Carol"] {
+			let fields = result?.document(withId: documentId)?.documentDataAsDictionary()
+			XCTAssertEqual(fields?["name"] as? String, name)
+		}
+	}
+
+	func test_getCollection_emittedDocuments_haveDocumentShape() {
+		backend.collectionData = ["doc-1": ["name": "Alice"]]
+
+		sut.getCollection("orders")
+
+		let document = emitter.lastCollectionQueryResult?.document(withId: "doc-1")
+		XCTAssertEqual(document?.collection, "orders")
+		XCTAssertEqual(document?.documentId, "doc-1")
+		XCTAssertEqual(document?.documentDataAsDictionary()["name"] as? String, "Alice")
+	}
+
+	func test_getCollection_nonAsciiDocumentId_findsDocumentFields() {
+		backend.collectionData = ["zoë": ["name": "Zoë"]]
+
+		sut.getCollection(FirestoreFixtures.defaultCollection)
+
+		let document = emitter.lastCollectionQueryResult?.document(withId: "zoë")
+		XCTAssertEqual(document?.documentDataAsDictionary()["name"] as? String, "Zoë")
 	}
 
 	func test_getCollection_emptyCollection_emitsSuccessWithNoDocuments() {

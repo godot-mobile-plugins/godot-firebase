@@ -4,6 +4,8 @@
 
 #import <Foundation/Foundation.h>
 
+@class FirestoreDocument;
+
 NS_ASSUME_NONNULL_BEGIN
 
 @interface FirestoreResult : NSObject
@@ -27,11 +29,16 @@ NS_ASSUME_NONNULL_BEGIN
 // -------------------------------------------------------------------------
 
 /// Populates the documents field from a typed NSDictionary keyed by Firestore
-/// document ID (value type: NSDictionary<NSString *, id>).
+/// document ID (value type: the document's fields). Each entry is stored as a
+/// whole document, { collection, document_id, document_data }, the shape that
+/// Android sends and single-document reads use.
 ///
 /// Named `populateDocuments:` (not `…FromDictionary:`) to avoid the Swift 3
 /// renaming rule that rewrites `setFoo:fromDictionary:` selectors.
 - (void)populateDocuments:(NSDictionary<NSString *, id> *)dictionary;
+
+/// The document stored under `documentId`, or nil.
+- (nullable FirestoreDocument *)documentWithId:(NSString *)documentId;
 
 @end
 

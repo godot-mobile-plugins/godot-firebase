@@ -4,6 +4,8 @@
 
 #import "FirestoreResult.h"
 
+#import "FirestoreDocument.h"
+
 #include "core/object/class_db.h"
 #include "core/variant/array.h"
 
@@ -15,51 +17,11 @@ static const String GFBCollectionProperty = "collection";
 static const String GFBDocumentsProperty = "documents";
 
 // ---------------------------------------------------------------------------
-// Variant ← NSObject conversion (file-scope only)
-// FirestoreResult is write-only from Swift — we only need NSObject → Variant.
-// Keep in sync with FirestoreDocument.mm.
-// ---------------------------------------------------------------------------
 
-static Variant NSObjectToVariant(id obj) {
-	if (!obj || obj == [NSNull null]) {
-		return Variant();
-	}
-
-	if ([obj isKindOfClass:[NSString class]]) {
-		return String([(NSString *)obj UTF8String]);
-	}
-
-	if ([obj isKindOfClass:[NSNumber class]]) {
-		NSNumber *n = (NSNumber *)obj;
-		if (strcmp([n objCType], @encode(BOOL)) == 0) {
-			return (bool)[n boolValue];
-		}
-		if (strcmp([n objCType], @encode(double)) == 0 || strcmp([n objCType], @encode(float)) == 0) {
-			return (double)[n doubleValue];
-		}
-		return (int64_t)[n longLongValue];
-	}
-
-	if ([obj isKindOfClass:[NSDictionary class]]) {
-		Dictionary dict;
-		for (NSString *key in (NSDictionary *)obj) {
-			dict[String([key UTF8String])] = NSObjectToVariant([(NSDictionary *)obj objectForKey:key]);
-		}
-		return dict;
-	}
-
-	if ([obj isKindOfClass:[NSArray class]]) {
-		Array arr;
-		for (id item in (NSArray *)obj) {
-			arr.append(NSObjectToVariant(item));
-		}
-		return arr;
-	}
-
-	return Variant();
-}
-
-// ---------------------------------------------------------------------------
+// The package-private initialiser that firebase_plugin.mm exposes the same way.
+@interface FirestoreDocument ()
+- (instancetype)initWithDictionary:(Dictionary)dictionary;
+@end
 
 @interface FirestoreResult ()
 @property(nonatomic, assign) Dictionary data;
@@ -95,7 +57,7 @@ static Variant NSObjectToVariant(id obj) {
 
 - (void)setCollection:(NSString *)collection {
 	if (collection != nil) {
-		_data[GFBCollectionProperty] = String([collection UTF8String]);
+		_data[GFBCollectionProperty] = String::utf8([collection UTF8String]);
 	}
 }
 
@@ -121,9 +83,30 @@ static Variant NSObjectToVariant(id obj) {
 // ---------------------------------------------------------------------------
 
 - (void)populateDocuments:(NSDictionary<NSString *, id> *)dictionary {
-	if (dictionary != nil) {
-		_data[GFBDocumentsProperty] = NSObjectToVariant(dictionary);
+	if (dictionary == nil) {
+		return;
 	}
+	Dictionary documents;
+	for (NSString *documentId in dictionary) {
+		FirestoreDocument *document = [[FirestoreDocument alloc] initWithCollection:self.collection
+																		 documentId:documentId
+																	   documentData:nullptr];
+		id fields = dictionary[documentId];
+		if ([fields isKindOfClass:[NSDictionary class]]) {
+			[document populateDocumentData:fields];
+		}
+		documents[String::utf8([documentId UTF8String])] = *(Dictionary *)[document getRawData];
+	}
+	_data[GFBDocumentsProperty] = documents;
+}
+
+- (nullable FirestoreDocument *)documentWithId:(NSString *)documentId {
+	Dictionary documents = _data.get(GFBDocumentsProperty, Dictionary());
+	Variant document = documents.get(String::utf8([documentId UTF8String]), Variant());
+	if (document.get_type() != Variant::DICTIONARY) {
+		return nil;
+	}
+	return [[FirestoreDocument alloc] initWithDictionary:(Dictionary)document];
 }
 
 @end
