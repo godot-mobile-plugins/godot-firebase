@@ -66,7 +66,7 @@ static const String GFBDocumentDataProperty = "document_data";
 
 - (void)setCollection:(NSString *)collection {
 	if (collection != nil) {
-		_data[GFBCollectionProperty] = String([collection UTF8String]);
+		_data[GFBCollectionProperty] = String::utf8([collection UTF8String]);
 	}
 }
 
@@ -78,7 +78,7 @@ static const String GFBDocumentDataProperty = "document_data";
 
 - (void)setDocumentId:(NSString *)documentId {
 	if (documentId != nil) {
-		_data[GFBDocumentIdProperty] = String([documentId UTF8String]);
+		_data[GFBDocumentIdProperty] = String::utf8([documentId UTF8String]);
 	}
 }
 

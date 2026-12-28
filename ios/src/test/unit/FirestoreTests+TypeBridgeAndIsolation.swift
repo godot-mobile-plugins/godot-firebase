@@ -72,6 +72,29 @@ extension FirestoreTests {
 		let data = emitter.lastDocumentQueryResult?.documentDataAsDictionary() ?? [:]
 		XCTAssertEqual(data["verified"] as? Bool, true)
 	}
+
+	// -----------------------------------------------------------------------
+	// MARK: Non-ASCII text
+	// -----------------------------------------------------------------------
+
+	func test_getDocument_emittedDocument_keepsNonAsciiPath() {
+		backend.documentData = ["name": "Zoë"]
+
+		sut.getDocument("équipes", documentId: "zoë")
+
+		XCTAssertEqual(emitter.lastDocumentQueryResult?.collection, "équipes")
+		XCTAssertEqual(emitter.lastDocumentQueryResult?.documentId, "zoë")
+	}
+
+	func test_getDocument_queryFailure_keepsNonAsciiPathAndMessage() {
+		backend.getDocumentError = FirestoreFixtures.makeError("Eroare de rețea")
+
+		sut.getDocument("équipes", documentId: "zoë")
+
+		XCTAssertEqual(emitter.lastDocumentQueryFailure?.collection, "équipes")
+		XCTAssertEqual(emitter.lastDocumentQueryFailure?.documentId, "zoë")
+		XCTAssertEqual(emitter.lastDocumentQueryFailure?.error, "Eroare de rețea")
+	}
 }
 
 // MARK: - Signal isolation

@@ -89,7 +89,7 @@ static const MethodInfo DATABASE_SIGNALS[] = { MethodInfo(SIGNAL_DATABASE_VALUE_
 }
 
 - (void)emitAuthFailure:(NSString *)error {
-	self.plugin->emit_signal(SIGNAL_AUTH_FAILURE, String([error UTF8String]));
+	self.plugin->emit_signal(SIGNAL_AUTH_FAILURE, String::utf8([error UTF8String]));
 }
 
 - (void)emitLinkSuccess:(GodotFirebaseUser *)user {
@@ -97,7 +97,7 @@ static const MethodInfo DATABASE_SIGNALS[] = { MethodInfo(SIGNAL_DATABASE_VALUE_
 }
 
 - (void)emitLinkFailure:(NSString *)error {
-	self.plugin->emit_signal(SIGNAL_LINK_FAILURE, String([error UTF8String]));
+	self.plugin->emit_signal(SIGNAL_LINK_FAILURE, String::utf8([error UTF8String]));
 }
 
 - (void)emitSignOutSuccess:(BOOL)success {
