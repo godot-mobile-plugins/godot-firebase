@@ -223,7 +223,7 @@ final class AuthenticationTests: XCTestCase {
 	//
 	// MockGoogleSignIn calls its completion synchronously.
 	// MockAuth.signIn(with:credential:) also calls its completion synchronously.
-	// Authentication.authWithGoogle then calls getCurrentUser() which reads
+	// Authentication.signInWithCredential then calls getCurrentUser() which reads
 	// auth.currentUser — so tests must set currentUser BEFORE calling
 	// signInWithGoogle(), not after.
 	// -----------------------------------------------------------------------
@@ -252,6 +252,16 @@ final class AuthenticationTests: XCTestCase {
 
 		XCTAssertEqual(emitter.authFailureErrors.first, "Google Sign-In not initialized.")
 		XCTAssertTrue(emitter.authSuccessUsers.isEmpty)
+	}
+
+	func test_signInWithGoogle_emitsAuthFailure_whenGoogleSignInIsNotConfigured() {
+		googleSignIn.prepareProblem = "No client id."
+
+		sut.signInWithGoogle()
+
+		XCTAssertEqual(emitter.authFailureErrors, ["Google Sign-In not initialized."])
+		XCTAssertTrue(emitter.linkFailureErrors.isEmpty)
+		XCTAssertEqual(googleSignIn.signInCalls, 0)
 	}
 
 	func test_signInWithGoogle_emitsAuthFailure_onGoogleSignInError() {
@@ -301,10 +311,10 @@ final class AuthenticationTests: XCTestCase {
 	//
 	// The link flow is:
 	//   linkAnonymousWithGoogle()
-	//     → presentGoogleSignInForLinking()          (MockGoogleSignIn fires sync)
-	//     → linkWithGoogle(idToken:accessToken:)
+	//     → requestGoogleTokens(_:_:onTokens:)       (MockGoogleSignIn fires sync)
+	//     → linkWithGoogle(idToken:accessToken:uid:generation:)
 	//     → auth.currentUser.link(with:completion:)  (MockAuthUser.link fires sync)
-	//     → getCurrentUser()                         (reads auth.currentUser)
+	//     → userWhoAsked(_:_:_:)                     (reads auth.currentUser)
 	//
 	// Tests therefore set auth.currentUser to the anonymous MockAuthUser, and
 	// set anonUser.linkError to control success/failure of the link step.
@@ -330,13 +340,12 @@ final class AuthenticationTests: XCTestCase {
 
 	func test_linkAnonymousWithGoogle_emitsLinkSuccess_onSuccess() {
 		// Arrange: an anonymous user whose link() mutates auth.currentUser to a
-		// verified user before calling completion, so that getCurrentUser() returns
-		// a valid GodotFirebaseUser and linkSuccess is emitted.
+		// verified user before calling completion, as Firebase does: the same uid,
+		// no longer anonymous.  linkSuccess carries that user.
 		let linkingAuth = MockAuth()
 		let verifiedUser = Fixtures.makeVerifiedUser(uid: "anon-link-uid")
 		let anonUser = Fixtures.makeAnonymousUser(uid: "anon-link-uid")
 		anonUser.linkError = nil
-		// When link fires, swap to the verified user so getCurrentUser() succeeds.
 		anonUser.onLinkCallback = { linkingAuth.currentUser = verifiedUser }
 		linkingAuth.currentUser = anonUser
 		googleSignIn.idToken = "valid-token"
@@ -351,7 +360,8 @@ final class AuthenticationTests: XCTestCase {
 
 		localSut.linkAnonymousWithGoogle()
 
-		XCTAssertEqual(localEmitter.linkSuccessUsers.count, 1)
+		XCTAssertEqual(localEmitter.linkSuccessUsers.map(\.userId), ["anon-link-uid"])
+		XCTAssertEqual(localEmitter.linkSuccessUsers.map(\.isAnonymous), [false])
 		XCTAssertTrue(localEmitter.linkFailureErrors.isEmpty)
 	}
 
@@ -402,30 +412,46 @@ final class AuthenticationTests: XCTestCase {
 		XCTAssertTrue(emitter.linkSuccessUsers.isEmpty)
 	}
 
-	func test_linkAnonymousWithGoogle_emitsLinkFailure_whenUserIsNilAfterLinkSucceeds() {
-		// link() succeeds but currentUser becomes nil immediately after, so
-		// getCurrentUser() returns nil and triggers "Link succeeded but user is null."
-		// MockAuthUser.onLinkCallback clears the auth's currentUser before the
-		// completion fires, so Authentication sees nil when it calls getCurrentUser().
-		let nullAuth = MockAuth()
+	func test_linkAnonymousWithGoogle_emitsLinkFailure_whenGoogleSignInIsNotConfigured() {
+		auth.currentUser = Fixtures.makeAnonymousUser()
+		googleSignIn.prepareProblem = "No client id."
+
+		sut.linkAnonymousWithGoogle()
+
+		XCTAssertEqual(emitter.linkFailureErrors, ["Google Sign-In not initialized."])
+		XCTAssertTrue(emitter.authFailureErrors.isEmpty)
+		XCTAssertEqual(googleSignIn.signInCalls, 0)
+	}
+
+	func test_linkAnonymousWithGoogle_rechecksTheUser_onceAnAccountIsChosen() {
 		let anonUser = Fixtures.makeAnonymousUser()
-		anonUser.linkError = nil
-		anonUser.onLinkCallback = { nullAuth.currentUser = nil }
-		nullAuth.currentUser = anonUser
-		googleSignIn.idToken = "valid-token"
+		auth.currentUser = anonUser
+		googleSignIn.holdsCompletions = true
+		sut.linkAnonymousWithGoogle()
+		let signedInUser = Fixtures.makeVerifiedUser(uid: anonUser.uid)
+		var linkedSignedInUser = false
+		signedInUser.onLinkCallback = { linkedSignedInUser = true }
+		auth.currentUser = signedInUser
 
-		let localEmitter = MockAuthenticationEmitter()
-		let localSut = Authentication(
-			emitter: localEmitter,
-			auth: nullAuth,
-			googleSignIn: googleSignIn,
-			viewController: UIViewController()
-		)
+		googleSignIn.pendingCompletions[0]("valid-token", "access-token", nil)
 
-		localSut.linkAnonymousWithGoogle()
+		XCTAssertEqual(emitter.linkFailureErrors, ["Current user is not anonymous."])
+		XCTAssertFalse(linkedSignedInUser)
+		XCTAssertTrue(emitter.linkSuccessUsers.isEmpty)
+	}
 
-		XCTAssertEqual(localEmitter.linkFailureErrors.first, "Link succeeded but user is null.")
-		XCTAssertTrue(localEmitter.linkSuccessUsers.isEmpty)
+	func test_linkAnonymousWithGoogle_keepsLinking_whenAnEarlierRequestEnds() {
+		auth.currentUser = Fixtures.makeAnonymousUser()
+		googleSignIn.holdsCompletions = true
+		sut.linkAnonymousWithGoogle()
+		sut.linkAnonymousWithGoogle()
+
+		googleSignIn.pendingCompletions[0](nil, "", Fixtures.makeError("Cancelled"))
+		googleSignIn.pendingCompletions[1]("valid-token", "access-token", nil)
+
+		XCTAssertEqual(emitter.linkFailureErrors, ["Cancelled"])
+		XCTAssertEqual(emitter.linkSuccessUsers.count, 1)
+		XCTAssertTrue(emitter.authSuccessUsers.isEmpty)
 	}
 
 	// -----------------------------------------------------------------------
@@ -477,15 +503,6 @@ final class AuthenticationTests: XCTestCase {
 		)
 	}
 
-	func test_sendVerificationEmail_isNoOp_whenNoUserSignedIn() {
-		auth.currentUser = nil
-
-		sut.sendVerificationEmail()
-
-		XCTAssertTrue(emitter.emailVerificationSentValues.isEmpty)
-		XCTAssertTrue(emitter.authFailureErrors.isEmpty)
-	}
-
 	// -----------------------------------------------------------------------
 	// MARK: sendPasswordResetEmail
 	// -----------------------------------------------------------------------
@@ -530,15 +547,6 @@ final class AuthenticationTests: XCTestCase {
 
 		XCTAssertEqual(emitter.userDeletedValues.first, false)
 		XCTAssertTrue(emitter.authFailureErrors.first?.hasPrefix("Delete failed:") ?? false)
-	}
-
-	func test_deleteCurrentUser_isNoOp_whenNoUserSignedIn() {
-		auth.currentUser = nil
-
-		sut.deleteCurrentUser()
-
-		XCTAssertTrue(emitter.userDeletedValues.isEmpty)
-		XCTAssertTrue(emitter.authFailureErrors.isEmpty)
 	}
 }
 

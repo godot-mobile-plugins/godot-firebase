@@ -16,6 +16,7 @@ static const String GFBEmailProperty = "email";
 static const String GFBPhotoUrlProperty = "photo_url";
 static const String GFBIsEmailVerifiedProperty = "is_email_verified";
 static const String GFBIsAnonymousProperty = "is_anonymous";
+static const String GFBProviderIdsProperty = "provider_ids";
 
 // ---------------------------------------------------------------------------
 
@@ -121,6 +122,26 @@ static const String GFBIsAnonymousProperty = "is_anonymous";
 
 - (void)setIsAnonymous:(BOOL)isAnonymous {
 	_data[GFBIsAnonymousProperty] = isAnonymous;
+}
+
+// A PackedStringArray, as on Android, where the JNI bridge converts the String[] to one.
+- (NSArray<NSString *> *)providerIds {
+	NSMutableArray<NSString *> *providerIds = [NSMutableArray array];
+	if (_data.has(GFBProviderIdsProperty)) {
+		PackedStringArray stored = _data[GFBProviderIdsProperty];
+		for (const String &providerId : stored) {
+			[providerIds addObject:[NSString stringWithUTF8String:providerId.utf8().get_data()]];
+		}
+	}
+	return providerIds;
+}
+
+- (void)setProviderIds:(NSArray<NSString *> *)providerIds {
+	PackedStringArray stored;
+	for (NSString *providerId in providerIds) {
+		stored.push_back(String::utf8([providerId UTF8String]));
+	}
+	_data[GFBProviderIdsProperty] = stored;
 }
 
 - (void *)getRawData {
