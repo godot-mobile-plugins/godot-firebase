@@ -76,7 +76,9 @@ func reauthenticate_with_google() -> void:
 
 ## Whether a credential is kept for [method sign_in_with_pending_credential]. A link that fails with
 ## [constant FirebaseAuthError.CREDENTIAL_ALREADY_IN_USE] keeps the Google credential until it is used,
-## [method sign_out] is called, or another Google sign-in, link or re-authentication starts.
+## [method sign_out] is called, or another Google sign-in, link or re-authentication starts. Only the user
+## whose link was refused can use it: while another user is signed in, this returns [code]false[/code]. With
+## nobody signed in it can be used too, so a game can delete the anonymous user before it switches.
 func has_pending_credential() -> bool:
 	var status := false
 	if _plugin_singleton:
@@ -85,8 +87,8 @@ func has_pending_credential() -> bool:
 
 
 ## Signs in to the Firebase user that owns the Google account a link found in use, without showing the
-## account picker again. With no credential kept, [signal auth_error] reports
-## [constant FirebaseAuthError.NO_PENDING_CREDENTIAL], then [signal auth_failure] follows.
+## account picker again. While [method has_pending_credential] is [code]false[/code], [signal auth_error]
+## reports [constant FirebaseAuthError.NO_PENDING_CREDENTIAL], then [signal auth_failure] follows.
 func sign_in_with_pending_credential() -> void:
 	if _plugin_singleton:
 		_plugin_singleton.sign_in_with_pending_credential()

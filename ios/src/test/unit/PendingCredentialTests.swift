@@ -103,6 +103,29 @@ final class PendingCredentialTests: XCTestCase {
 		assertFailed(code: "user_disabled", message: "Disabled.")
 	}
 
+	func test_refusesTheCredential_whileAnotherUserIsSignedIn() {
+		refuseLink(Fixtures.makeCredentialInUseError(updatedCredential: updatedCredential))
+		emitter.reset()
+		auth.currentUser = Fixtures.makeVerifiedUser()
+
+		XCTAssertFalse(sut.hasPendingCredential())
+		sut.signInWithPendingCredential()
+
+		assertFailed(code: "no_pending_credential", message: "No pending credential.")
+		XCTAssertTrue(auth.signInCredentials.isEmpty)
+	}
+
+	func test_signsInWithTheCredential_afterTheUserWhoAskedWasDeleted() {
+		refuseLink(Fixtures.makeCredentialInUseError(updatedCredential: updatedCredential))
+		auth.currentUser = nil
+
+		XCTAssertTrue(sut.hasPendingCredential())
+		sut.signInWithPendingCredential()
+
+		XCTAssertEqual(auth.signInCredentials.count, 1)
+		XCTAssertTrue(auth.signInCredentials.first === updatedCredential)
+	}
+
 	func test_dropsTheCredential_onSignOut() {
 		refuseLink(Fixtures.makeCredentialInUseError(updatedCredential: updatedCredential))
 

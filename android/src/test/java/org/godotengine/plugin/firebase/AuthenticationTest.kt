@@ -1396,6 +1396,37 @@ class AuthenticationTest {
         }
 
         @Test
+        @DisplayName("refuses the credential while another user is signed in")
+        fun `refuses the credential to another user`() {
+            refuseLink(inUse(updatedCredential))
+            signInAs(Fixtures.mockFirebaseUser())
+
+            assertFalse(authentication.hasPendingCredential())
+            authentication.signInWithPendingCredential()
+
+            val refusal =
+                authError("sign_in_with_pending_credential", "no_pending_credential", "No pending credential.")
+            verifyOrder {
+                mockPlugin.emitGodotSignal("auth_error", refusal)
+                mockPlugin.emitGodotSignal("auth_failure", "No pending credential.")
+            }
+            verify(exactly = 0) { mockFirebaseAuth.signInWithCredential(any()) }
+        }
+
+        @Test
+        @DisplayName("signs in with the credential after the user who asked for the link was deleted")
+        fun `keeps the credential for a deleted user`() {
+            refuseLink(inUse(updatedCredential))
+            signOutState()
+            every { mockFirebaseAuth.signInWithCredential(any()) } returns Fixtures.pendingTask(slot(), slot())
+
+            assertTrue(authentication.hasPendingCredential())
+            authentication.signInWithPendingCredential()
+
+            verify { mockFirebaseAuth.signInWithCredential(updatedCredential) }
+        }
+
+        @Test
         @DisplayName("keeps nothing from a refusal that arrives in the middle of a sign-out")
         fun `ignores a refusal answered during a sign-out`() {
             val answer = slot<OnFailureListener>()
