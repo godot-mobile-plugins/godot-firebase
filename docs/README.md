@@ -159,6 +159,8 @@ func _ready() -> void:
 	auth.auth_error.connect(_on_auth_error)
 	# Offer Google only when it is set up for this app
 	$GoogleButton.visible = auth.is_provider_available("google.com")
+	# A ConfirmationDialog that asks the player before the switch to another account
+	$SwitchDialog.confirmed.connect(auth.sign_in_with_pending_credential)
 
 func _on_google_button_pressed() -> void:
 	auth.link_anonymous_with_google() # The anonymous user keeps its uid and data
@@ -174,9 +176,9 @@ func _on_reauthenticated(_user: FirebaseUser) -> void:
 
 func _on_auth_error(error: FirebaseAuthError) -> void:
 	if error.get_code() == FirebaseAuthError.CREDENTIAL_ALREADY_IN_USE and auth.has_pending_credential():
-		# The Google account has a Firebase user of its own. Once the player agrees,
-		# switch to it; auth_success follows:
-		auth.sign_in_with_pending_credential()
+		# The Google account has a Firebase user of its own. Switching to it leaves the
+		# anonymous user's data behind, so ask first; auth_success follows a yes:
+		$SwitchDialog.popup_centered()
 	elif error.get_code() == FirebaseAuthError.REQUIRES_RECENT_LOGIN:
 		auth.reauthenticate_with_google()
 ```
