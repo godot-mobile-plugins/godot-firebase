@@ -273,6 +273,19 @@ final class FirestoreQuerySpecTests: XCTestCase {
 		XCTAssertTrue(spec.filters[3].value is NSNull)
 	}
 
+	// JSONSerialization returns "a" and "b" as NSDecimalNumber, whose doubleValue is slightly off, and
+	// "c" as an ordinary NSNumber, whose text is rounded.
+	func test_parse_keepsEveryDigitOfADecimal() throws {
+		let spec = try FirestoreQuerySpec.parse(#"""
+			{"where": [["a", "==", 0.007374683022499085], ["b", "in", [0.032449533228875116]],
+			["c", "==", 0.30000000000000004]]}
+			"""#)
+
+		XCTAssertEqual(spec.filters[0].value as? Double, 0.007374683022499085)
+		XCTAssertEqual(spec.filters[1].value as? [Double], [0.032449533228875116])
+		XCTAssertEqual(spec.filters[2].value as? Double, 0.30000000000000004)
+	}
+
 	func test_parse_rejectsInvalidSpecs() {
 		let invalid = [
 			"not json", "[]",

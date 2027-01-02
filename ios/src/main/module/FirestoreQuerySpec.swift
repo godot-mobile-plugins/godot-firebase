@@ -169,7 +169,13 @@ public struct FirestoreQuerySpec {
 		if isBoolean(number) {
 			return number.boolValue
 		}
-		return isFloatingPoint(number) ? number.doubleValue as Any : number.int64Value as Any
+		return isFloatingPoint(number) ? exactDouble(number) as Any : number.int64Value as Any
+	}
+
+	// JSONSerialization returns some decimals as NSDecimalNumber, whose doubleValue can be slightly
+	// off. Its text keeps every digit, while the text of an ordinary NSNumber can be rounded.
+	private static func exactDouble(_ number: NSNumber) -> Double {
+		(number as? NSDecimalNumber).flatMap { Double($0.stringValue) } ?? number.doubleValue
 	}
 
 	private static func isBoolean(_ number: NSNumber) -> Bool {
