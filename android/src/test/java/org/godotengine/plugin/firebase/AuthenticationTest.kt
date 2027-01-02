@@ -1161,6 +1161,24 @@ class AuthenticationTest {
         }
 
         @Test
+        @DisplayName("reports another user signed in before the picker failed as user_mismatch")
+        fun `reports no failed picker to another user`() {
+            signInAs(Fixtures.mockFirebaseUser())
+            authentication.reauthenticateWithGoogle()
+            signInAs(Fixtures.mockFirebaseUser(uid = "uid-other"))
+
+            val cancelled = GetCredentialCancellationException("Cancelled")
+            googleIdTokens.pendingRequest!!(GoogleIdTokenResult.Failure(cancelled))
+
+            val message = "The signed-in user changed before the call ended."
+            verifyReported(
+                authError("reauthenticate_with_google", "user_mismatch", message),
+                "reauthenticate_failure",
+                message,
+            )
+        }
+
+        @Test
         @DisplayName("reports another user signed in before Firebase answered as user_mismatch")
         fun `reports no success once another user signed in`() {
             val answer = reauthenticateUntilFirebaseAnswers()
@@ -1749,6 +1767,23 @@ class AuthenticationTest {
             )
             verify(exactly = 0) { anonymousUser.linkWithCredential(any()) }
             verify(exactly = 0) { otherUser.linkWithCredential(any()) }
+        }
+
+        @Test
+        @DisplayName("reports a user who signed out before the picker failed on the link as no_user")
+        fun `reports no failed picker once the user signed out`() {
+            signInAs(Fixtures.mockAnonymousFirebaseUser())
+            authentication.linkAnonymousWithGoogle()
+            signOutState()
+
+            val cancelled = GetCredentialCancellationException("Cancelled")
+            googleIdTokens.pendingRequest!!(GoogleIdTokenResult.Failure(cancelled))
+
+            verifyReported(
+                authError("link_anonymous_with_google", "no_user", "No user signed in."),
+                "link_with_google_failure",
+                "No user signed in.",
+            )
         }
 
         @Test

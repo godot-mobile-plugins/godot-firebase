@@ -46,7 +46,7 @@ extension Authentication {
 		}
 		let uid = currentUser.uid
 		NSLog("[\(Self.tag)] Linking anonymous user (uid=\(uid)) with Google.")
-		requestGoogleTokens(Operation.linkAnonymousWithGoogle, .link) { [weak self] idToken, accessToken in
+		requestGoogleTokens(Operation.linkAnonymousWithGoogle, .link, uid) { [weak self] idToken, accessToken in
 			self?.linkWithGoogle(idToken: idToken, accessToken: accessToken, uid: uid, generation: generation)
 		}
 	}
@@ -66,7 +66,7 @@ extension Authentication {
 			return
 		}
 		NSLog("[\(Self.tag)] Re-authenticating with Google.")
-		requestGoogleTokens(Operation.reauthenticateWithGoogle, .reauthenticate) { [weak self] idToken, accessToken in
+		requestGoogleTokens(Operation.reauthenticateWithGoogle, .reauthenticate, uid) { [weak self] idToken, accessToken in
 			self?.reauthenticate(idToken: idToken, accessToken: accessToken, uid: uid)
 		}
 	}
@@ -213,10 +213,12 @@ extension Authentication {
 	// the plugin can't mix them up. Google Sign-In itself remembers only the newest
 	// request: an earlier one that hasn't ended never answers, and the account
 	// chosen for it can go to the newer one. That's why the README asks for one at
-	// a time.
+	// a time. The uid is that of the user who asked for a link or a
+	// re-authentication; a sign-in has none.
 	private func requestGoogleTokens(
 		_ operation: String,
 		_ signal: FailureSignal,
+		_ uid: String? = nil,
 		onTokens: @escaping (_ idToken: String, _ accessToken: String) -> Void
 	) {
 		guard let viewController else {
@@ -241,22 +243,17 @@ extension Authentication {
 		}
 		googleSignIn.signIn(withPresenting: viewController) { [weak self] idToken, accessToken, error in
 			guard let self else { return }
-			if let error {
-				NSLog("[\(Self.tag)] Google sign-in failed: \(error.localizedDescription)")
-				self.fail(operation, signal, error)
+			if error == nil, let idToken {
+				onTokens(idToken, accessToken)
 				return
 			}
-			guard let idToken else {
-				NSLog("[\(Self.tag)] Google sign-in: missing ID token.")
-				self.fail(
-					operation,
-					signal,
-					code: AuthErrorCodes.unknown,
-					message: "Google Sign-In: missing ID token."
-				)
+			let code = error.map(AuthErrorCodes.of) ?? AuthErrorCodes.unknown
+			let message = error?.localizedDescription ?? "Google Sign-In: missing ID token."
+			NSLog("[\(Self.tag)] Google sign-in failed: \(message)")
+			if let uid, self.userWhoAsked(uid, operation, signal) == nil {
 				return
 			}
-			onTokens(idToken, accessToken)
+			self.fail(operation, signal, code: code, message: message)
 		}
 	}
 }

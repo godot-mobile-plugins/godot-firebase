@@ -109,6 +109,20 @@ final class ReauthenticationTests: XCTestCase {
 		XCTAssertTrue(otherUser.reauthenticateCredentials.isEmpty)
 	}
 
+	func test_reportsUserMismatch_whenTheSheetFailsAfterAnotherUserSignedIn() throws {
+		googleSignIn.holdsCompletions = true
+		sut.reauthenticateWithGoogle()
+		auth.currentUser = Fixtures.makeVerifiedUser(uid: "uid-other")
+
+		let completion = try XCTUnwrap(googleSignIn.pendingCompletions.first)
+		completion(nil, "", Fixtures.makeGoogleSignInError(.canceled, "Cancelled."))
+
+		assertFailed(
+			code: "user_mismatch",
+			message: "The signed-in user changed before the call ended."
+		)
+	}
+
 	func test_reportsUserMismatch_whenAnotherUserSignedInBeforeFirebaseAnswered() {
 		user.onReauthenticateCallback = { self.auth.currentUser = Fixtures.makeVerifiedUser(uid: "uid-other") }
 

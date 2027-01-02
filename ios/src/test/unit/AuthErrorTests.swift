@@ -239,14 +239,18 @@ final class AuthErrorTests: XCTestCase {
 	}
 
 	func test_linkAnonymousWithGoogle_reportsNoUser_whenTheUserSignsOutDuringThePicker() {
-		auth.currentUser = Fixtures.makeAnonymousUser()
 		googleSignIn.holdsCompletions = true
-		sut.linkAnonymousWithGoogle()
-		auth.currentUser = nil
+		let cancelled = Fixtures.makeGoogleSignInError(.canceled, "Cancelled.")
+		for (idToken, error) in [("valid-token", nil), (nil, cancelled), (nil, nil)] as [(String?, Error?)] {
+			emitter.reset()
+			auth.currentUser = Fixtures.makeAnonymousUser()
+			sut.linkAnonymousWithGoogle()
+			auth.currentUser = nil
 
-		googleSignIn.pendingCompletions[0]("valid-token", "access-token", nil)
+			googleSignIn.pendingCompletions.last?(idToken, "access-token", error)
 
-		assertFailed("link_anonymous_with_google", code: "no_user", message: "No user signed in.", on: .link)
+			assertFailed("link_anonymous_with_google", code: "no_user", message: "No user signed in.", on: .link)
+		}
 	}
 
 	func test_eachGoogleRequest_reportsItsOwnOperation() {

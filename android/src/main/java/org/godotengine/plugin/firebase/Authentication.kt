@@ -163,7 +163,7 @@ class Authentication(
             return
         }
         val uid = currentUser.uid
-        requestGoogleIdToken(OPERATION_LINK_ANONYMOUS_WITH_GOOGLE, SIGNAL_LINK_FAILURE) { account ->
+        requestGoogleIdToken(OPERATION_LINK_ANONYMOUS_WITH_GOOGLE, SIGNAL_LINK_FAILURE, uid) { account ->
             linkWithGoogle(account.idToken, uid, generation)
         }
     }
@@ -182,7 +182,7 @@ class Authentication(
             )
             return
         }
-        requestGoogleIdToken(OPERATION_REAUTHENTICATE_WITH_GOOGLE, SIGNAL_REAUTHENTICATE_FAILURE) { account ->
+        requestGoogleIdToken(OPERATION_REAUTHENTICATE_WITH_GOOGLE, SIGNAL_REAUTHENTICATE_FAILURE, uid) { account ->
             reauthenticate(account, uid)
         }
     }
@@ -437,10 +437,12 @@ class Authentication(
     ) = fail(operation, failureSignal, AuthErrorCodes.of(error), error.message ?: "Unknown error")
 
     // Each request carries its own continuation, so a link that fails can never turn the next
-    // sign-in into a link.
+    // sign-in into a link. The uid is that of the user who asked for a link or a re-authentication;
+    // a sign-in has none.
     private fun requestGoogleIdToken(
         operation: String,
         failureSignal: String,
+        uid: String? = null,
         onAccountChosen: (GoogleIdTokenResult.Token) -> Unit,
     ) {
         val activity = activity
@@ -459,7 +461,9 @@ class Authentication(
 
                     is GoogleIdTokenResult.Failure -> {
                         Log.w(TAG, "Google sign-in failed", result.error)
-                        fail(operation, failureSignal, result.error)
+                        if (uid == null || userWhoAsked(uid, operation, failureSignal) != null) {
+                            fail(operation, failureSignal, result.error)
+                        }
                     }
                 }
             }
