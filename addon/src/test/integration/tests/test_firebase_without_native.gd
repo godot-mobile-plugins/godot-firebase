@@ -202,6 +202,8 @@ func test_firestore_calls_without_singleton_are_safe() -> void:
 	expect_warning(SINGLETON_WARNING)
 	__firestore.get_document("users", "alice")
 	__firestore.get_collection("users")
+	__firestore.run_query("query-1", "users", {"limit": 1})
+	__firestore.run_count("count-1", "users")
 	__firestore.delete_document("users", "alice")
 
 

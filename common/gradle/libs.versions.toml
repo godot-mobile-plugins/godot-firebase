@@ -23,6 +23,7 @@ kotlinx-serialization = "1.6.3"
 junit-jupiter = "6.0.3"
 mockito = "5.23.0"
 mockk = "1.13.17"
+org-json = "20240303"
 opengl-api = "gl1.1-android-2.1_r1"
 
 # -- Godot plugin dependencies -------------------------------------------------
@@ -50,6 +51,8 @@ test-junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref =
 test-mockito-core = { module = "org.mockito:mockito-core", version.ref = "mockito" }
 test-mockito-junit-jupiter = { module = "org.mockito:mockito-junit-jupiter", version.ref = "mockito" }
 test-mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
+# The android.jar stub of org.json returns defaults under isReturnDefaultValues.
+test-org-json = { module = "org.json:json", version.ref = "org-json" }
 
 # -- Runtime-only test libraries (aliases starting with "test-runtime-" -> testRuntimeOnly) --
 test-runtime-junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version.ref = "junit-jupiter" }

@@ -5,14 +5,17 @@ package org.godotengine.plugin.firebase
 
 import android.util.Log
 import com.google.firebase.Firebase
+import com.google.firebase.firestore.AggregateSource
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.ListenerRegistration
+import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.SetOptions
 import com.google.firebase.firestore.firestore
 import org.godotengine.godot.Dictionary
 import org.godotengine.godot.plugin.SignalInfo
 import org.godotengine.plugin.firebase.model.FirestoreDocument
 import org.godotengine.plugin.firebase.model.FirestoreError
+import org.godotengine.plugin.firebase.model.FirestoreQuerySpec
 import org.godotengine.plugin.firebase.model.FirestoreResult
 
 class Firestore(
@@ -32,6 +35,14 @@ class Firestore(
         private const val SIGNAL_DOCUMENT_QUERY_FAILED = "document_query_failed"
         private const val SIGNAL_COLLECTION_QUERY_COMPLETED = "collection_query_completed"
         private const val SIGNAL_COLLECTION_QUERY_FAILED = "collection_query_failed"
+        private const val SIGNAL_QUERY_COMPLETED = "query_completed"
+        private const val SIGNAL_COUNT_COMPLETED = "count_completed"
+        private const val SIGNAL_QUERY_FAILED = "query_failed"
+
+        // Extra keys of the run_query / run_count payloads.
+        const val REQUEST_ID_PROPERTY = "request_id"
+        const val DOCUMENT_IDS_PROPERTY = "document_ids"
+        const val COUNT_PROPERTY = "count"
     }
 
     private val firestore by lazy { Firebase.firestore }
@@ -50,6 +61,9 @@ class Firestore(
         signals.add(SignalInfo(SIGNAL_DOCUMENT_CHANGED, Dictionary::class.java))
         signals.add(SignalInfo(SIGNAL_COLLECTION_QUERY_COMPLETED, Dictionary::class.java))
         signals.add(SignalInfo(SIGNAL_COLLECTION_QUERY_FAILED, Dictionary::class.java))
+        signals.add(SignalInfo(SIGNAL_QUERY_COMPLETED, Dictionary::class.java))
+        signals.add(SignalInfo(SIGNAL_COUNT_COMPLETED, Dictionary::class.java))
+        signals.add(SignalInfo(SIGNAL_QUERY_FAILED, Dictionary::class.java))
         return signals
     }
 
@@ -119,6 +133,78 @@ class Firestore(
                     FirestoreError(collection, null, e.message ?: "Unknown error").getRawData(),
                 )
             }
+    }
+
+    /**
+     * Runs the query [queryJson] (see [FirestoreQuerySpec]) on [collection]. The result keeps
+     * the query's order in `document_ids`, since `documents` is keyed by id. Every outcome
+     * carries [requestId], so callers sharing this node can tell their answers apart.
+     */
+    fun runQuery(
+        requestId: String,
+        collection: String,
+        queryJson: String,
+    ) {
+        Log.d(TAG, "Running query $requestId on collection: $collection")
+        val query = buildQuery(requestId, collection, queryJson) ?: return
+        query
+            .get()
+            .addOnSuccessListener { querySnapshot ->
+                val result = FirestoreResult(collection, querySnapshot).getRawData()
+                result[DOCUMENT_IDS_PROPERTY] = querySnapshot.documents.map { it.id }.toTypedArray()
+                result[REQUEST_ID_PROPERTY] = requestId
+                plugin.emitGodotSignal(SIGNAL_QUERY_COMPLETED, result)
+            }.addOnFailureListener { e ->
+                Log.e(TAG, "Error running query $requestId:", e)
+                emitQueryFailed(requestId, collection, e.message ?: "Unknown error")
+            }
+    }
+
+    /** Counts on the server the documents of [collection] that [queryJson] matches. */
+    fun runCount(
+        requestId: String,
+        collection: String,
+        queryJson: String,
+    ) {
+        Log.d(TAG, "Running count $requestId on collection: $collection")
+        val query = buildQuery(requestId, collection, queryJson) ?: return
+        query
+            .count()
+            .get(AggregateSource.SERVER)
+            .addOnSuccessListener { snapshot ->
+                val result = Dictionary()
+                result[REQUEST_ID_PROPERTY] = requestId
+                result[FirestoreResult.COLLECTION_PROPERTY] = collection
+                result[COUNT_PROPERTY] = snapshot.count
+                plugin.emitGodotSignal(SIGNAL_COUNT_COMPLETED, result)
+            }.addOnFailureListener { e ->
+                Log.e(TAG, "Error running count $requestId:", e)
+                emitQueryFailed(requestId, collection, e.message ?: "Unknown error")
+            }
+    }
+
+    // A malformed spec or collection path fails as query_failed instead of throwing into Godot.
+    private fun buildQuery(
+        requestId: String,
+        collection: String,
+        queryJson: String,
+    ): Query? =
+        try {
+            FirestoreQuerySpec.parse(queryJson).applyTo(firestore.collection(collection))
+        } catch (e: IllegalArgumentException) {
+            Log.e(TAG, "Invalid query $requestId:", e)
+            emitQueryFailed(requestId, collection, e.message ?: "Invalid query")
+            null
+        }
+
+    private fun emitQueryFailed(
+        requestId: String,
+        collection: String,
+        message: String,
+    ) {
+        val error = FirestoreError(collection, null, message).getRawData()
+        error[REQUEST_ID_PROPERTY] = requestId
+        plugin.emitGodotSignal(SIGNAL_QUERY_FAILED, error)
     }
 
     fun getDocument(

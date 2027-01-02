@@ -30,6 +30,7 @@
 		075063AD2F9DCA6900BD141D /* firebase_plugin.mm in Sources */ = {isa = PBXBuildFile; fileRef = 075063A42F9DCA6900BD141D /* firebase_plugin.mm */; };
 		075063AE2F9DCA6900BD141D /* firebase_plugin_bootstrap.mm in Sources */ = {isa = PBXBuildFile; fileRef = 075063A62F9DCA6900BD141D /* firebase_plugin_bootstrap.mm */; };
 		07AD64212FA4A996007711D9 /* Firestore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07AD64202FA4A996007711D9 /* Firestore.swift */; };
+		07QSPC0012FA000000000002 /* FirestoreQuerySpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07QSPC0012FA000000000001 /* FirestoreQuerySpec.swift */; };
 		07AD64282FA4A9A8007711D9 /* FirestoreDocument.mm in Sources */ = {isa = PBXBuildFile; fileRef = 07AD64232FA4A9A8007711D9 /* FirestoreDocument.mm */; };
 		07AD64292FA4A9A8007711D9 /* FirestoreError.mm in Sources */ = {isa = PBXBuildFile; fileRef = 07AD64252FA4A9A8007711D9 /* FirestoreError.mm */; };
 		07AD642A2FA4A9A8007711D9 /* FirestoreResult.mm in Sources */ = {isa = PBXBuildFile; fileRef = 07AD64272FA4A9A8007711D9 /* FirestoreResult.mm */; };
@@ -56,6 +57,7 @@
 		07AERC0012FA000000000003 /* AuthErrorCodes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07AERC0012FA000000000001 /* AuthErrorCodes.swift */; };
 		07AGGL0012FA000000000003 /* Authentication+Google.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07AGGL0012FA000000000001 /* Authentication+Google.swift */; };
 		07TEST0012FA000000000023 /* Firestore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07AD64202FA4A996007711D9 /* Firestore.swift */; };
+		07QSPC0012FA000000000003 /* FirestoreQuerySpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07QSPC0012FA000000000001 /* FirestoreQuerySpec.swift */; };
 		0DB000000000000000000004 /* RealtimeDatabaseSnapshot.mm in Sources */ = {isa = PBXBuildFile; fileRef = 0DB000000000000000000003 /* RealtimeDatabaseSnapshot.mm */; };
 		0DB000000000000000000005 /* RealtimeDatabaseSnapshot.mm in Sources */ = {isa = PBXBuildFile; fileRef = 0DB000000000000000000003 /* RealtimeDatabaseSnapshot.mm */; };
 		0DB000000000000000000008 /* RealtimeDatabaseError.mm in Sources */ = {isa = PBXBuildFile; fileRef = 0DB000000000000000000007 /* RealtimeDatabaseError.mm */; };
@@ -117,6 +119,7 @@
 		077A5C1C2FA5A0C100FCB11D /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		078C028D2FA4EB4F00A36E2F /* FirestoreSignals.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FirestoreSignals.h; sourceTree = "<group>"; };
 		07AD64202FA4A996007711D9 /* Firestore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Firestore.swift; sourceTree = "<group>"; };
+		07QSPC0012FA000000000001 /* FirestoreQuerySpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirestoreQuerySpec.swift; sourceTree = "<group>"; };
 		07AD64222FA4A9A8007711D9 /* FirestoreDocument.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FirestoreDocument.h; sourceTree = "<group>"; };
 		07AD64232FA4A9A8007711D9 /* FirestoreDocument.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = FirestoreDocument.mm; sourceTree = "<group>"; };
 		07AD64242FA4A9A8007711D9 /* FirestoreError.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FirestoreError.h; sourceTree = "<group>"; };
@@ -252,6 +255,7 @@
 				07CE00142FA594F000C5BF24 /* LiveFirestoreBackend.swift */,
 				078C028D2FA4EB4F00A36E2F /* FirestoreSignals.h */,
 				07AD64202FA4A996007711D9 /* Firestore.swift */,
+				07QSPC0012FA000000000001 /* FirestoreQuerySpec.swift */,
 				07DD23B02F9E495C00AAA676 /* SignalEmitting.h */,
 				07DD23B12F9E495C00AAA676 /* AuthProviding.swift */,
 				0750639D2F9DCA6900BD141D /* Authentication.swift */,
@@ -442,6 +446,7 @@
 				07202E832FAB347300C23B75 /* FirestoreTests+CollectionOps.swift in Sources */,
 				07202E842FAB347300C23B75 /* FirestoreTests+DocumentOps.swift in Sources */,
 				07TEST0012FA000000000023 /* Firestore.swift in Sources */,
+				07QSPC0012FA000000000003 /* FirestoreQuerySpec.swift in Sources */,
 				07TEST0012FA000000000011 /* FirestoreDocument.mm in Sources */,
 				07TEST0012FA000000000012 /* FirestoreError.mm in Sources */,
 				07TEST0012FA000000000013 /* FirestoreResult.mm in Sources */,
@@ -482,6 +487,7 @@
 				075063AD2F9DCA6900BD141D /* firebase_plugin.mm in Sources */,
 				07CE00152FA594F000C5BF24 /* LiveFirestoreBackend.swift in Sources */,
 				07AD64212FA4A996007711D9 /* Firestore.swift in Sources */,
+				07QSPC0012FA000000000002 /* FirestoreQuerySpec.swift in Sources */,
 				075063AE2F9DCA6900BD141D /* firebase_plugin_bootstrap.mm in Sources */,
 				07DD23B22F9E495C00AAA676 /* AuthProviding.swift in Sources */,
 				07AERC0012FA000000000002 /* AuthErrorCodes.swift in Sources */,

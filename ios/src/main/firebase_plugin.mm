@@ -88,6 +88,8 @@ void FirebasePlugin::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_collection"), &FirebasePlugin::get_collection);
 	ClassDB::bind_method(D_METHOD("track_document"), &FirebasePlugin::track_document);
 	ClassDB::bind_method(D_METHOD("stop_tracking_document"), &FirebasePlugin::stop_tracking_document);
+	ClassDB::bind_method(D_METHOD("run_query", "request_id", "collection", "query_json"), &FirebasePlugin::run_query);
+	ClassDB::bind_method(D_METHOD("run_count", "request_id", "collection", "query_json"), &FirebasePlugin::run_count);
 
 	// Realtime Database methods
 	ClassDB::bind_method(D_METHOD("database_set_value", "request"), &FirebasePlugin::database_set_value);
@@ -229,6 +231,18 @@ void FirebasePlugin::track_document(String collection, String documentId) {
 void FirebasePlugin::stop_tracking_document(String collection, String documentId) {
 	[firestore stopTrackingDocument:[NSString stringWithUTF8String:(collection).utf8().get_data()]
 						 documentId:[NSString stringWithUTF8String:(documentId).utf8().get_data()]];
+}
+
+void FirebasePlugin::run_query(String requestId, String collection, String queryJson) {
+	[firestore runQuery:[NSString stringWithUTF8String:(requestId).utf8().get_data()]
+			 collection:[NSString stringWithUTF8String:(collection).utf8().get_data()]
+			  queryJson:[NSString stringWithUTF8String:(queryJson).utf8().get_data()]];
+}
+
+void FirebasePlugin::run_count(String requestId, String collection, String queryJson) {
+	[firestore runCount:[NSString stringWithUTF8String:(requestId).utf8().get_data()]
+			 collection:[NSString stringWithUTF8String:(collection).utf8().get_data()]
+			  queryJson:[NSString stringWithUTF8String:(queryJson).utf8().get_data()]];
 }
 
 // ---------------------------------------------------------------------------

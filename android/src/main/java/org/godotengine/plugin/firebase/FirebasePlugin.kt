@@ -146,6 +146,14 @@ class FirebasePlugin(
             fun get_collection(collection: String) = firestore.getCollection(collection)
 
     @UsedByGodot
+            fun run_query(requestId: String, collection: String, queryJson: String) =
+                firestore.runQuery(requestId, collection, queryJson)
+
+    @UsedByGodot
+            fun run_count(requestId: String, collection: String, queryJson: String) =
+                firestore.runCount(requestId, collection, queryJson)
+
+    @UsedByGodot
             fun track_document(collection: String, documentId: String) = firestore.trackDocument(collection, documentId)
 
     @UsedByGodot
