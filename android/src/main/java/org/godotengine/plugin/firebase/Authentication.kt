@@ -478,6 +478,7 @@ class Authentication(
         auth
             .signInWithCredential(credential)
             .addOnSuccessListener { authResult ->
+                pendingCredential.drop()
                 val godotUser = getCurrentFirebaseUser()
                 if (godotUser == null) {
                     Log.e(TAG, "Authentication with Google succeeded but user is null.")
@@ -660,7 +661,7 @@ class Authentication(
 
     /**
      * The Google credential of a link that failed with credential_already_in_use, which
-     * sign_in_with_pending_credential signs in with. Each sign-out, each new Google flow and each other
+     * sign_in_with_pending_credential signs in with. Each sign-out, each new Google flow and each
      * sign-in that succeeds drops it, so the next user can't end up in that Google account. Each also
      * starts a new generation, so a link answered late can't bring back what they dropped.
      * GDScript calls on Godot's render thread and the link answers on the UI thread, hence the lock.

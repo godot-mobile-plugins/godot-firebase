@@ -108,6 +108,7 @@ extension Authentication {
 				self.fail(operation, .auth, error)
 				return
 			}
+			self.pendingCredential.drop()
 			guard let godotUser = self.getCurrentUser() else {
 				NSLog("[\(Self.tag)] Authentication with Google succeeded but user is nil.")
 				self.fail(
@@ -263,7 +264,7 @@ extension Authentication {
 extension Authentication {
 
 	/// The Google credential of a link that failed with credential_already_in_use, which
-	/// sign_in_with_pending_credential signs in with. Each sign-out, each new Google flow and each other
+	/// sign_in_with_pending_credential signs in with. Each sign-out, each new Google flow and each
 	/// sign-in that succeeds drops it, so the next user can't end up in that Google account. Each also
 	/// starts a new generation, so a link answered late can't bring back what they dropped.
 	/// The Godot calls and the Firebase and Google Sign-In answers all come on the main thread, so

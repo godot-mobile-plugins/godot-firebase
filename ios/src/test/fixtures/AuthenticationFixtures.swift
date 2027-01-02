@@ -247,8 +247,8 @@ final class MockAuth: AuthProviding {
 	var signInError: Error?
 	var signInAnonymouslyError: Error?
 
-	/// Called before createUser, signIn(withEmail:) and signInAnonymously complete, so a test can set
-	/// currentUser to the new user while Firebase still works.
+	/// Called before createUser or any sign-in completes, so a test can set currentUser to the new
+	/// user, or link the old one, while Firebase still works.
 	var onSignInCallback: (() -> Void)?
 
 	/// When nil, signIn(with:credential:) succeeds (completion called with
@@ -287,6 +287,7 @@ final class MockAuth: AuthProviding {
 
 	func signIn(with credential: AuthCredential, completion: ((AuthDataResult?, Error?) -> Void)?) {
 		signInCredentials.append(credential)
+		onSignInCallback?()
 		completion?(nil, signInWithCredentialError)
 	}
 

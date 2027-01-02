@@ -13,7 +13,7 @@ import XCTest
 /// sign_in_with_pending_credential, and the Google credential that a link
 /// refused with credential_already_in_use keeps: kept before the refusal goes
 /// out, only for the user who asked, used once, and dropped by a sign-out, a
-/// new Google flow or another sign-in that succeeds.
+/// new Google flow or any sign-in that succeeds.
 final class PendingCredentialTests: XCTestCase {
 
 	private var emitter: MockAuthenticationEmitter!
@@ -144,6 +144,34 @@ final class PendingCredentialTests: XCTestCase {
 
 			signIn()
 
+			XCTAssertEqual(keptWhenReported, false, "kept when \(operation) reported its success")
+		}
+	}
+
+	func test_dropsACredentialKeptDuringAGoogleSignIn_beforeThatSignInReportsItsSuccess() {
+		let googleUser = Fixtures.makeVerifiedUser()
+		var keptDuringSignIn: Bool?
+		// The anonymous user is still signed in and can link again until Firebase answers.
+		auth.onSignInCallback = { [unowned self] in
+			self.refuseLink(Fixtures.makeCredentialInUseError(updatedCredential: self.updatedCredential))
+			keptDuringSignIn = self.sut.hasPendingCredential()
+			self.auth.currentUser = googleUser
+		}
+		var keptWhenReported: Bool?
+		emitter.onAuthSuccess = { [unowned self] _ in keptWhenReported = self.sut.hasPendingCredential() }
+		let googleSignIns: [(String, () -> Void)] = [
+			("sign_in_with_google", sut.signInWithGoogle),
+			("sign_in_with_pending_credential", sut.signInWithPendingCredential)
+		]
+		for (operation, signIn) in googleSignIns {
+			auth.currentUser = anonymousUser
+			refuseLink(Fixtures.makeCredentialInUseError(updatedCredential: updatedCredential))
+			keptDuringSignIn = nil
+			keptWhenReported = nil
+
+			signIn()
+
+			XCTAssertEqual(keptDuringSignIn, true, "kept during \(operation)")
 			XCTAssertEqual(keptWhenReported, false, "kept when \(operation) reported its success")
 		}
 	}

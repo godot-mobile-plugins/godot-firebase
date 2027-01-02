@@ -76,10 +76,10 @@ func reauthenticate_with_google() -> void:
 
 ## Whether a credential is kept for [method sign_in_with_pending_credential]. A link that fails with
 ## [constant FirebaseAuthError.CREDENTIAL_ALREADY_IN_USE] keeps the Google credential until it is used,
-## [method sign_out] is called, another Google sign-in, link or re-authentication starts, or
-## [method create_user], [method sign_in] or [method sign_in_anonymously] succeeds. It stays when one of
-## these three fails, and after [method delete_current_user], so a game can delete the anonymous user
-## before it switches.
+## [method sign_out] is called, another Google sign-in, link or re-authentication starts, or any sign-in
+## succeeds, [method create_user] included. It stays when [method create_user], [method sign_in] or
+## [method sign_in_anonymously] fails, and after [method delete_current_user], so a game can delete the
+## anonymous user before it switches.
 func has_pending_credential() -> bool:
 	var status := false
 	if _plugin_singleton:

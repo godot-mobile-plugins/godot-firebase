@@ -1452,6 +1452,37 @@ class AuthenticationTest {
         }
 
         @Test
+        @DisplayName("drops a credential kept during a Google sign-in before that sign-in reports its success")
+        fun `drops a credential kept during a google sign-in`() {
+            val googleUser = Fixtures.mockFirebaseUser()
+            val onSuccess = slot<OnSuccessListener<AuthResult>>()
+            every { mockFirebaseAuth.signInWithCredential(any()) } returns Fixtures.pendingTask(onSuccess)
+            var keptWhenReported: Boolean? = null
+            every { mockPlugin.emitGodotSignal("auth_success", any()) } answers {
+                keptWhenReported = authentication.hasPendingCredential()
+            }
+            val googleSignIns =
+                mapOf<String, () -> Unit>(
+                    "sign_in_with_google" to authentication::signInWithGoogle,
+                    "sign_in_with_pending_credential" to authentication::signInWithPendingCredential,
+                )
+            googleSignIns.forEach { (operation, signIn) ->
+                signInAs(anonymousUser)
+                refuseLink(inUse(updatedCredential))
+                signIn()
+                // The anonymous user is still signed in and can link again until Firebase answers.
+                refuseLink(inUse(updatedCredential))
+                assertTrue(authentication.hasPendingCredential()) { "kept during $operation" }
+                keptWhenReported = null
+
+                signInAs(googleUser)
+                onSuccess.captured.onSuccess(Fixtures.mockAuthResult(googleUser))
+
+                assertEquals(false, keptWhenReported) { "kept when $operation reported its success" }
+            }
+        }
+
+        @Test
         @DisplayName("keeps the credential when create_user, sign_in or sign_in_anonymously fails")
         fun `keeps the credential when another sign-in fails`() {
             refuseLink(inUse(updatedCredential))
