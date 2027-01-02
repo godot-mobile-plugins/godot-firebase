@@ -7,8 +7,10 @@ import android.net.Uri
 import io.mockk.every
 import io.mockk.mockk
 import org.godotengine.plugin.firebase.fixtures.Fixtures
+import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertInstanceOf
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -104,6 +106,28 @@ class GodotFirebaseUserTest {
             val user = Fixtures.mockAnonymousFirebaseUser() // email = null
             assertEquals("", GodotFirebaseUser(user).email)
         }
+
+        @Test
+        @DisplayName("lists the linked providers sorted, without Firebase's own entry")
+        fun `maps providerData to providerIds`() {
+            val user = Fixtures.mockFirebaseUser(providerIds = listOf("firebase", "password", "google.com"))
+            assertArrayEquals(arrayOf("google.com", "password"), GodotFirebaseUser(user).providerIds)
+        }
+
+        @Test
+        @DisplayName("lists no provider for an anonymous user")
+        fun `anonymous user has no providerIds`() {
+            val user = Fixtures.mockAnonymousFirebaseUser() // providerData = [firebase]
+            assertArrayEquals(emptyArray<String>(), GodotFirebaseUser(user).providerIds)
+        }
+
+        @Test
+        @DisplayName("stores provider_ids as a String[], which reaches Godot as a PackedStringArray")
+        fun `stores providerIds as a String array`() {
+            val user = Fixtures.mockFirebaseUser(providerIds = listOf("firebase", "google.com"))
+            val stored = GodotFirebaseUser(user).getRawData()["provider_ids"]
+            assertArrayEquals(arrayOf("google.com"), assertInstanceOf(Array<String>::class.java, stored))
+        }
     }
 
     // -------------------------------------------------------------------------
@@ -147,6 +171,12 @@ class GodotFirebaseUserTest {
         @DisplayName("isAnonymous defaults to false")
         fun `isAnonymous is false by default`() {
             assertFalse(GodotFirebaseUser().isAnonymous)
+        }
+
+        @Test
+        @DisplayName("providerIds defaults to an empty array")
+        fun `providerIds is empty by default`() {
+            assertArrayEquals(emptyArray<String>(), GodotFirebaseUser().providerIds)
         }
     }
 

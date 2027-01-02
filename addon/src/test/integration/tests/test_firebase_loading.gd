@@ -39,6 +39,7 @@ func test_plugin_classes_are_registered() -> void:
 		"Firebase",
 		"FirebaseModule",
 		"FirebaseAuth",
+		"FirebaseAuthError",
 		"Firestore",
 		"FirebaseUser",
 		"FirestoreDocument",

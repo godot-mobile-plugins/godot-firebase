@@ -4,7 +4,6 @@
 package org.godotengine.plugin.firebase
 
 import android.app.Activity
-import android.content.Intent
 import android.util.Log
 import android.view.View
 import org.godotengine.godot.Dictionary
@@ -53,14 +52,6 @@ class FirebasePlugin(
                 return super.onMainCreate(activity)
     }
 
-    override fun onMainActivityResult(
-        requestCode: Int,
-        resultCode: Int,
-        intent: Intent?,
-    ) {
-        auth.handleActivityResult(requestCode, resultCode, intent)
-    }
-
     override fun getPluginSignals(): MutableSet<SignalInfo> {
         val signals: MutableSet<SignalInfo> = mutableSetOf()
         signals.addAll(auth.authSignals())
@@ -86,6 +77,18 @@ class FirebasePlugin(
 
     @UsedByGodot
             fun link_anonymous_with_google() = auth.linkAnonymousWithGoogle()
+
+    @UsedByGodot
+            fun reauthenticate_with_google() = auth.reauthenticateWithGoogle()
+
+    @UsedByGodot
+            fun has_pending_credential() = auth.hasPendingCredential()
+
+    @UsedByGodot
+            fun sign_in_with_pending_credential() = auth.signInWithPendingCredential()
+
+    @UsedByGodot
+            fun is_provider_available(providerId: String) = auth.isProviderAvailable(providerId)
 
     @UsedByGodot
             fun sign_in(

@@ -16,6 +16,10 @@ class GodotFirebaseUser(
         const val PHOTO_URL_PROPERTY = "photo_url"
         const val IS_EMAIL_VERIFIED_PROPERTY = "is_email_verified"
         const val IS_ANONYMOUS_PROPERTY = "is_anonymous"
+        const val PROVIDER_IDS_PROPERTY = "provider_ids"
+
+        // providerData has an entry for Firebase itself, which isn't a provider the user signs in with.
+        private const val FIREBASE_PROVIDER_ID = "firebase"
     }
 
     constructor(user: FirebaseUser) : this() {
@@ -25,6 +29,13 @@ class GodotFirebaseUser(
         this.rawData[PHOTO_URL_PROPERTY] = user.photoUrl?.toString()
         this.rawData[IS_EMAIL_VERIFIED_PROPERTY] = user.isEmailVerified
         this.rawData[IS_ANONYMOUS_PROPERTY] = user.isAnonymous
+        // Sorted, as on iOS, whose SDK lists the providers in no fixed order.
+        this.rawData[PROVIDER_IDS_PROPERTY] =
+            user.providerData
+                .map { it.providerId }
+                .filter { it != FIREBASE_PROVIDER_ID }
+                .sorted()
+                .toTypedArray()
     }
 
     // User ID
@@ -67,6 +78,16 @@ class GodotFirebaseUser(
         get() = rawData[IS_ANONYMOUS_PROPERTY] as? Boolean ?: false
         set(value) {
             rawData[IS_ANONYMOUS_PROPERTY] = value
+        }
+
+    // Provider IDs, as a String[]: the JNI bridge hands it to Godot as a PackedStringArray
+    // (a List would arrive as a JavaObject).
+    var providerIds: Array<String>
+        get() =
+            (rawData[PROVIDER_IDS_PROPERTY] as? Array<*>)?.filterIsInstance<String>()?.toTypedArray()
+                ?: emptyArray()
+        set(value) {
+            rawData[PROVIDER_IDS_PROPERTY] = value
         }
 
     /**

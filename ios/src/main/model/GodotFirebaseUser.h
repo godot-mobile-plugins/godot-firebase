@@ -25,6 +25,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property(nonatomic, copy) NSString *photoUrl;
 @property(nonatomic, assign) BOOL isEmailVerified;
 @property(nonatomic, assign) BOOL isAnonymous;
+/// IDs of the providers the user can sign in with, such as google.com or password; empty until set.
+@property(nonatomic, copy) NSArray<NSString *> *providerIds;
 
 /// Returns the backing Dictionary
 - (void *)getRawData;

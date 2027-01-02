@@ -37,6 +37,9 @@ const String SIGNAL_SIGN_OUT_SUCCESS = "sign_out_success";
 const String SIGNAL_PASSWORD_RESET_SENT = "password_reset_sent";
 const String SIGNAL_EMAIL_VERIFICATION_SENT = "email_verification_sent";
 const String SIGNAL_USER_DELETED = "user_deleted";
+const String SIGNAL_AUTH_ERROR = "auth_error";
+const String SIGNAL_REAUTHENTICATE_SUCCESS = "reauthenticate_success";
+const String SIGNAL_REAUTHENTICATE_FAILURE = "reauthenticate_failure";
 
 static const MethodInfo AUTH_SIGNALS[] = { MethodInfo(SIGNAL_AUTH_SUCCESS, PropertyInfo(Variant::DICTIONARY, "a_user")),
 	MethodInfo(SIGNAL_AUTH_FAILURE, PropertyInfo(Variant::STRING, "a_error")),
@@ -45,7 +48,15 @@ static const MethodInfo AUTH_SIGNALS[] = { MethodInfo(SIGNAL_AUTH_SUCCESS, Prope
 	MethodInfo(SIGNAL_SIGN_OUT_SUCCESS, PropertyInfo(Variant::BOOL, "a_success")),
 	MethodInfo(SIGNAL_PASSWORD_RESET_SENT, PropertyInfo(Variant::BOOL, "a_success")),
 	MethodInfo(SIGNAL_EMAIL_VERIFICATION_SENT, PropertyInfo(Variant::BOOL, "a_success")),
-	MethodInfo(SIGNAL_USER_DELETED, PropertyInfo(Variant::BOOL, "a_success")) };
+	MethodInfo(SIGNAL_USER_DELETED, PropertyInfo(Variant::BOOL, "a_success")),
+	MethodInfo(SIGNAL_AUTH_ERROR, PropertyInfo(Variant::DICTIONARY, "a_error")),
+	MethodInfo(SIGNAL_REAUTHENTICATE_SUCCESS, PropertyInfo(Variant::DICTIONARY, "a_user")),
+	MethodInfo(SIGNAL_REAUTHENTICATE_FAILURE, PropertyInfo(Variant::STRING, "a_error")) };
+
+// Keys of the auth_error payload, read by FirebaseAuthError.gd.
+static const String AUTH_ERROR_OPERATION_PROPERTY = "operation";
+static const String AUTH_ERROR_CODE_PROPERTY = "code";
+static const String AUTH_ERROR_MESSAGE_PROPERTY = "message";
 
 static const MethodInfo FIRESTORE_SIGNALS[] = { MethodInfo(SIGNAL_DOCUMENT_WRITTEN,
 														PropertyInfo(Variant::DICTIONARY, "a_document")),
@@ -122,6 +133,22 @@ static const MethodInfo DATABASE_SIGNALS[] = { MethodInfo(SIGNAL_DATABASE_VALUE_
 
 - (void)emitUserDeleted:(BOOL)success {
 	self.plugin->emit_signal(SIGNAL_USER_DELETED, (bool)success);
+}
+
+- (void)emitAuthError:(NSString *)operation code:(NSString *)code message:(NSString *)message {
+	Dictionary data;
+	data[AUTH_ERROR_OPERATION_PROPERTY] = String::utf8([operation UTF8String]);
+	data[AUTH_ERROR_CODE_PROPERTY] = String::utf8([code UTF8String]);
+	data[AUTH_ERROR_MESSAGE_PROPERTY] = String::utf8([message UTF8String]);
+	self.plugin->emit_signal(SIGNAL_AUTH_ERROR, data);
+}
+
+- (void)emitReauthenticateSuccess:(GodotFirebaseUser *)user {
+	self.plugin->emit_signal(SIGNAL_REAUTHENTICATE_SUCCESS, *(Dictionary *)[user getRawData]);
+}
+
+- (void)emitReauthenticateFailure:(NSString *)error {
+	self.plugin->emit_signal(SIGNAL_REAUTHENTICATE_FAILURE, String::utf8([error UTF8String]));
 }
 
 + (const MethodInfo *)getAuthSignals {

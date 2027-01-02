@@ -68,6 +68,10 @@ void FirebasePlugin::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("sign_in"), &FirebasePlugin::sign_in);
 	ClassDB::bind_method(D_METHOD("sign_in_with_google"), &FirebasePlugin::sign_in_with_google);
 	ClassDB::bind_method(D_METHOD("sign_in_anonymously"), &FirebasePlugin::sign_in_anonymously);
+	ClassDB::bind_method(D_METHOD("reauthenticate_with_google"), &FirebasePlugin::reauthenticate_with_google);
+	ClassDB::bind_method(D_METHOD("has_pending_credential"), &FirebasePlugin::has_pending_credential);
+	ClassDB::bind_method(D_METHOD("sign_in_with_pending_credential"), &FirebasePlugin::sign_in_with_pending_credential);
+	ClassDB::bind_method(D_METHOD("is_provider_available"), &FirebasePlugin::is_provider_available);
 	ClassDB::bind_method(D_METHOD("is_signed_in"), &FirebasePlugin::is_signed_in);
 	ClassDB::bind_method(D_METHOD("sign_out"), &FirebasePlugin::sign_out);
 	ClassDB::bind_method(D_METHOD("send_verification_email"), &FirebasePlugin::send_verification_email);
@@ -143,6 +147,22 @@ void FirebasePlugin::sign_in_with_google() {
 
 void FirebasePlugin::sign_in_anonymously() {
 	[authentication signInAnonymously];
+}
+
+void FirebasePlugin::reauthenticate_with_google() {
+	[authentication reauthenticateWithGoogle];
+}
+
+bool FirebasePlugin::has_pending_credential() const {
+	return [authentication hasPendingCredential];
+}
+
+void FirebasePlugin::sign_in_with_pending_credential() {
+	[authentication signInWithPendingCredential];
+}
+
+bool FirebasePlugin::is_provider_available(String providerId) const {
+	return [authentication isProviderAvailable:[NSString stringWithUTF8String:(providerId).utf8().get_data()]];
 }
 
 bool FirebasePlugin::is_signed_in() const {

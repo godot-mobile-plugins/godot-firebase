@@ -33,6 +33,11 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)emitPasswordResetSent:(BOOL)success;
 - (void)emitEmailVerificationSent:(BOOL)success;
 - (void)emitUserDeleted:(BOOL)success;
+- (void)emitAuthError:(NSString *)operation
+				 code:(NSString *)code
+			  message:(NSString *)message NS_SWIFT_NAME(emitAuthError(_:code:message:));
+- (void)emitReauthenticateSuccess:(GodotFirebaseUser *)user;
+- (void)emitReauthenticateFailure:(NSString *)error;
 
 // Firestore signals
 - (void)emitDocumentWritten:(FirestoreDocument *)document;

@@ -22,6 +22,8 @@
 		07202E842FAB347300C23B75 /* FirestoreTests+DocumentOps.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07202E7E2FAB347300C23B75 /* FirestoreTests+DocumentOps.swift */; };
 		0721C6C12F82639B00A9BA75 /* XCTest.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0721C6C02F82639B00A9BA75 /* XCTest.framework */; platformFilter = ios; };
 		075063A92F9DCA6900BD141D /* Authentication.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0750639D2F9DCA6900BD141D /* Authentication.swift */; };
+		07AERC0012FA000000000002 /* AuthErrorCodes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07AERC0012FA000000000001 /* AuthErrorCodes.swift */; };
+		07AGGL0012FA000000000002 /* Authentication+Google.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07AGGL0012FA000000000001 /* Authentication+Google.swift */; };
 		075063AA2F9DCA6900BD141D /* firebase_logger.mm in Sources */ = {isa = PBXBuildFile; fileRef = 075063A22F9DCA6900BD141D /* firebase_logger.mm */; };
 		075063AB2F9DCA6900BD141D /* GodotFirebaseUser.mm in Sources */ = {isa = PBXBuildFile; fileRef = 0750639B2F9DCA6900BD141D /* GodotFirebaseUser.mm */; };
 		075063AC2F9DCA6900BD141D /* FirebasePluginSignalEmitter.mm in Sources */ = {isa = PBXBuildFile; fileRef = 0750639F2F9DCA6900BD141D /* FirebasePluginSignalEmitter.mm */; };
@@ -36,6 +38,12 @@
 		07DD23AB2F9E492F00AAA676 /* AuthenticationFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07DD23AA2F9E492F00AAA676 /* AuthenticationFixtures.swift */; };
 		07DD23AE2F9E494100AAA676 /* GodotFirebaseUserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07DD23AD2F9E494100AAA676 /* GodotFirebaseUserTests.swift */; };
 		07DD23AF2F9E494100AAA676 /* AuthenticationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07DD23AC2F9E494100AAA676 /* AuthenticationTests.swift */; };
+		07GSIS0012FA000000000002 /* GoogleSignInSetupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07GSIS0012FA000000000001 /* GoogleSignInSetupTests.swift */; };
+		07AERT0012FA000000000002 /* AuthErrorCodesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07AERT0012FA000000000001 /* AuthErrorCodesTests.swift */; };
+		07AETS0012FA000000000002 /* AuthErrorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07AETS0012FA000000000001 /* AuthErrorTests.swift */; };
+		07REAU0012FA000000000002 /* ReauthenticationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07REAU0012FA000000000001 /* ReauthenticationTests.swift */; };
+		07PCRD0012FA000000000002 /* PendingCredentialTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07PCRD0012FA000000000001 /* PendingCredentialTests.swift */; };
+		07PAVL0012FA000000000002 /* ProviderAvailabilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07PAVL0012FA000000000001 /* ProviderAvailabilityTests.swift */; };
 		07DD23B22F9E495C00AAA676 /* AuthProviding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07DD23B12F9E495C00AAA676 /* AuthProviding.swift */; };
 		07E3DF902FA54AD2008A26D2 /* FirestoreFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07E3DF8F2FA54AD2008A26D2 /* FirestoreFixtures.swift */; };
 		07E3DF922FA54AF0008A26D2 /* FirestoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07E3DF912FA54AF0008A26D2 /* FirestoreTests.swift */; };
@@ -46,6 +54,8 @@
 		07TEST0012FA000000000014 /* GodotFirebaseUser.mm in Sources */ = {isa = PBXBuildFile; fileRef = 0750639B2F9DCA6900BD141D /* GodotFirebaseUser.mm */; };
 		07TEST0012FA000000000021 /* Authentication.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0750639D2F9DCA6900BD141D /* Authentication.swift */; };
 		07TEST0012FA000000000022 /* AuthProviding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07DD23B12F9E495C00AAA676 /* AuthProviding.swift */; };
+		07AERC0012FA000000000003 /* AuthErrorCodes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07AERC0012FA000000000001 /* AuthErrorCodes.swift */; };
+		07AGGL0012FA000000000003 /* Authentication+Google.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07AGGL0012FA000000000001 /* Authentication+Google.swift */; };
 		07TEST0012FA000000000023 /* Firestore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07AD64202FA4A996007711D9 /* Firestore.swift */; };
 		07QSPC0012FA000000000003 /* FirestoreQuerySpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07QSPC0012FA000000000001 /* FirestoreQuerySpec.swift */; };
 		0DB000000000000000000004 /* RealtimeDatabaseSnapshot.mm in Sources */ = {isa = PBXBuildFile; fileRef = 0DB000000000000000000003 /* RealtimeDatabaseSnapshot.mm */; };
@@ -94,6 +104,8 @@
 		0750639A2F9DCA6900BD141D /* GodotFirebaseUser.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GodotFirebaseUser.h; sourceTree = "<group>"; };
 		0750639B2F9DCA6900BD141D /* GodotFirebaseUser.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = GodotFirebaseUser.mm; sourceTree = "<group>"; };
 		0750639D2F9DCA6900BD141D /* Authentication.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Authentication.swift; sourceTree = "<group>"; };
+		07AGGL0012FA000000000001 /* Authentication+Google.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Authentication+Google.swift"; sourceTree = "<group>"; };
+		07AERC0012FA000000000001 /* AuthErrorCodes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthErrorCodes.swift; sourceTree = "<group>"; };
 		0750639E2F9DCA6900BD141D /* FirebasePluginSignalEmitter.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FirebasePluginSignalEmitter.h; sourceTree = "<group>"; };
 		0750639F2F9DCA6900BD141D /* FirebasePluginSignalEmitter.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = FirebasePluginSignalEmitter.mm; sourceTree = "<group>"; };
 		075063A12F9DCA6900BD141D /* firebase_logger.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = firebase_logger.h; sourceTree = "<group>"; };
@@ -121,6 +133,12 @@
 		07DD23AA2F9E492F00AAA676 /* AuthenticationFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthenticationFixtures.swift; sourceTree = "<group>"; };
 		07DD23AC2F9E494100AAA676 /* AuthenticationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthenticationTests.swift; sourceTree = "<group>"; };
 		07DD23AD2F9E494100AAA676 /* GodotFirebaseUserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GodotFirebaseUserTests.swift; sourceTree = "<group>"; };
+		07GSIS0012FA000000000001 /* GoogleSignInSetupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleSignInSetupTests.swift; sourceTree = "<group>"; };
+		07AERT0012FA000000000001 /* AuthErrorCodesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthErrorCodesTests.swift; sourceTree = "<group>"; };
+		07AETS0012FA000000000001 /* AuthErrorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthErrorTests.swift; sourceTree = "<group>"; };
+		07REAU0012FA000000000001 /* ReauthenticationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReauthenticationTests.swift; sourceTree = "<group>"; };
+		07PCRD0012FA000000000001 /* PendingCredentialTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PendingCredentialTests.swift; sourceTree = "<group>"; };
+		07PAVL0012FA000000000001 /* ProviderAvailabilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProviderAvailabilityTests.swift; sourceTree = "<group>"; };
 		07DD23B02F9E495C00AAA676 /* SignalEmitting.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SignalEmitting.h; sourceTree = "<group>"; };
 		07DD23B12F9E495C00AAA676 /* AuthProviding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthProviding.swift; sourceTree = "<group>"; };
 		07E3DF8F2FA54AD2008A26D2 /* FirestoreFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirestoreFixtures.swift; sourceTree = "<group>"; };
@@ -190,7 +208,13 @@
 				07E3DF912FA54AF0008A26D2 /* FirestoreTests.swift */,
 				0705CB382F9E91A0002E9DCC /* GodotFirebaseUser+Testing.swift */,
 				07DD23AC2F9E494100AAA676 /* AuthenticationTests.swift */,
+				07AERT0012FA000000000001 /* AuthErrorCodesTests.swift */,
+				07AETS0012FA000000000001 /* AuthErrorTests.swift */,
+				07REAU0012FA000000000001 /* ReauthenticationTests.swift */,
+				07PCRD0012FA000000000001 /* PendingCredentialTests.swift */,
+				07PAVL0012FA000000000001 /* ProviderAvailabilityTests.swift */,
 				07DD23AD2F9E494100AAA676 /* GodotFirebaseUserTests.swift */,
+				07GSIS0012FA000000000001 /* GoogleSignInSetupTests.swift */,
 				0DB000000000000000000013 /* RealtimeDatabaseTests.swift */,
 			);
 			path = unit;
@@ -235,6 +259,8 @@
 				07DD23B02F9E495C00AAA676 /* SignalEmitting.h */,
 				07DD23B12F9E495C00AAA676 /* AuthProviding.swift */,
 				0750639D2F9DCA6900BD141D /* Authentication.swift */,
+				07AGGL0012FA000000000001 /* Authentication+Google.swift */,
+				07AERC0012FA000000000001 /* AuthErrorCodes.swift */,
 				0750639E2F9DCA6900BD141D /* FirebasePluginSignalEmitter.h */,
 				0750639F2F9DCA6900BD141D /* FirebasePluginSignalEmitter.mm */,
 				0DB00000000000000000000A /* DatabaseSignalEmitting.h */,
@@ -412,7 +438,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				07TEST0012FA000000000021 /* Authentication.swift in Sources */,
+				07AGGL0012FA000000000003 /* Authentication+Google.swift in Sources */,
 				07TEST0012FA000000000022 /* AuthProviding.swift in Sources */,
+				07AERC0012FA000000000003 /* AuthErrorCodes.swift in Sources */,
 				07202E812FAB347300C23B75 /* FirestoreTests+Tracking.swift in Sources */,
 				07202E822FAB347300C23B75 /* FirestoreTests+TypeBridgeAndIsolation.swift in Sources */,
 				07202E832FAB347300C23B75 /* FirestoreTests+CollectionOps.swift in Sources */,
@@ -430,6 +458,12 @@
 				07DD23AB2F9E492F00AAA676 /* AuthenticationFixtures.swift in Sources */,
 				07DD23AE2F9E494100AAA676 /* GodotFirebaseUserTests.swift in Sources */,
 				07DD23AF2F9E494100AAA676 /* AuthenticationTests.swift in Sources */,
+				07GSIS0012FA000000000002 /* GoogleSignInSetupTests.swift in Sources */,
+				07AERT0012FA000000000002 /* AuthErrorCodesTests.swift in Sources */,
+				07AETS0012FA000000000002 /* AuthErrorTests.swift in Sources */,
+				07REAU0012FA000000000002 /* ReauthenticationTests.swift in Sources */,
+				07PCRD0012FA000000000002 /* PendingCredentialTests.swift in Sources */,
+				07PAVL0012FA000000000002 /* ProviderAvailabilityTests.swift in Sources */,
 				0DB000000000000000000005 /* RealtimeDatabaseSnapshot.mm in Sources */,
 				0DB000000000000000000009 /* RealtimeDatabaseError.mm in Sources */,
 				0DB00000000000000000000E /* RealtimeDatabase.swift in Sources */,
@@ -443,6 +477,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				075063A92F9DCA6900BD141D /* Authentication.swift in Sources */,
+				07AGGL0012FA000000000002 /* Authentication+Google.swift in Sources */,
 				075063AA2F9DCA6900BD141D /* firebase_logger.mm in Sources */,
 				07AD64282FA4A9A8007711D9 /* FirestoreDocument.mm in Sources */,
 				07AD64292FA4A9A8007711D9 /* FirestoreError.mm in Sources */,
@@ -455,6 +490,7 @@
 				07QSPC0012FA000000000002 /* FirestoreQuerySpec.swift in Sources */,
 				075063AE2F9DCA6900BD141D /* firebase_plugin_bootstrap.mm in Sources */,
 				07DD23B22F9E495C00AAA676 /* AuthProviding.swift in Sources */,
+				07AERC0012FA000000000002 /* AuthErrorCodes.swift in Sources */,
 				0DB000000000000000000004 /* RealtimeDatabaseSnapshot.mm in Sources */,
 				0DB000000000000000000008 /* RealtimeDatabaseError.mm in Sources */,
 				0DB00000000000000000000D /* RealtimeDatabase.swift in Sources */,

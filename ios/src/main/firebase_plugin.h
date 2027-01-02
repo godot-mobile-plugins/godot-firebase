@@ -41,6 +41,10 @@ public:
 	void sign_in(String email, String password);
 	void sign_in_with_google();
 	void sign_in_anonymously();
+	void reauthenticate_with_google();
+	bool has_pending_credential() const;
+	void sign_in_with_pending_credential();
+	bool is_provider_available(String providerId) const;
 	bool is_signed_in() const;
 	void sign_out();
 	void send_verification_email();
