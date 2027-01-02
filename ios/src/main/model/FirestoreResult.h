@@ -40,11 +40,16 @@ NS_ASSUME_NONNULL_BEGIN
 /// The document stored under `documentId`, or nil.
 - (nullable FirestoreDocument *)documentWithId:(NSString *)documentId;
 
-/// Stores the documents' ids in query order: `documents` is keyed by id, so
-/// it cannot keep the order of an ordered query.
-- (void)populateDocumentIds:(NSArray<NSString *> *)documentIds NS_SWIFT_NAME(populateDocumentIds(_:));
+/// Stores a query's documents, and their ids in query order: `documents` is
+/// keyed by id, so it cannot keep the order of an ordered query.
+///
+/// Takes two arrays, not a dictionary: Swift calls "é" as one character and "e"
+/// with an accent after it equal, so a Swift dictionary would keep only one of
+/// two documents whose ids differ in that alone.
+- (void)populateDocuments:(NSArray<NSDictionary<NSString *, id> *> *)documents
+				  withIds:(NSArray<NSString *> *)documentIds NS_SWIFT_NAME(populateDocuments(_:withIds:));
 
-/// The ids stored by populateDocumentIds:, or an empty array.
+/// The ids of a query's documents in query order, or an empty array.
 - (NSArray<NSString *> *)documentIds;
 
 @end

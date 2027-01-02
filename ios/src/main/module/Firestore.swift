@@ -303,10 +303,8 @@ public protocol FirestoreBackend: AnyObject {
 			}
 
 			let rows = documents ?? []
-			let byId = Dictionary(rows.map { ($0.id, $0.data) }, uniquingKeysWith: { first, _ in first })
 			let result = FirestoreResult(collection: collection, documents: nil)
-			result.populateDocuments(byId)
-			result.populateDocumentIds(rows.map { $0.id })
+			result.populateDocuments(rows.map { $0.data }, withIds: rows.map { $0.id })
 			self.emitter.emitQueryCompleted(requestId, result: result)
 		}
 	}

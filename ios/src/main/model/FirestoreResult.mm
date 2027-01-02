@@ -110,8 +110,11 @@ static const String GFBDocumentIdsProperty = "document_ids";
 	return [[FirestoreDocument alloc] initWithDictionary:(Dictionary)document];
 }
 
-// A PackedStringArray, as on Android, where the JNI bridge converts the String[] to one.
-- (void)populateDocumentIds:(NSArray<NSString *> *)documentIds {
+// NSString compares two ids literally, as Firestore does, so this dictionary keeps every document.
+// The ids are a PackedStringArray, as on Android, where the JNI bridge converts the String[] to one.
+- (void)populateDocuments:(NSArray<NSDictionary<NSString *, id> *> *)documents
+				  withIds:(NSArray<NSString *> *)documentIds {
+	[self populateDocuments:[NSDictionary dictionaryWithObjects:documents forKeys:documentIds]];
 	PackedStringArray ids;
 	for (NSString *documentId in documentIds) {
 		ids.push_back(String::utf8([documentId UTF8String]));
