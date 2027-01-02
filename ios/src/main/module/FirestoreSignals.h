@@ -22,5 +22,8 @@ static const String SIGNAL_DOCUMENT_QUERY_COMPLETED = "document_query_completed"
 static const String SIGNAL_DOCUMENT_QUERY_FAILED = "document_query_failed";
 static const String SIGNAL_COLLECTION_QUERY_COMPLETED = "collection_query_completed";
 static const String SIGNAL_COLLECTION_QUERY_FAILED = "collection_query_failed";
+static const String SIGNAL_QUERY_COMPLETED = "query_completed";
+static const String SIGNAL_COUNT_COMPLETED = "count_completed";
+static const String SIGNAL_QUERY_FAILED = "query_failed";
 
 #endif /* FirestoreSignals_h */

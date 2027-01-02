@@ -43,6 +43,14 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)emitCollectionQueryCompleted:(FirestoreResult *)result;
 - (void)emitCollectionQueryFailed:(FirestoreError *)error;
 
+// Query signals; each payload also carries the caller's request id.
+- (void)emitQueryCompleted:(NSString *)requestId
+					result:(FirestoreResult *)result NS_SWIFT_NAME(emitQueryCompleted(_:result:));
+- (void)emitCountCompleted:(NSString *)requestId
+				collection:(NSString *)collection
+					 count:(int64_t)count NS_SWIFT_NAME(emitCountCompleted(_:collection:count:));
+- (void)emitQueryFailed:(NSString *)requestId error:(FirestoreError *)error NS_SWIFT_NAME(emitQueryFailed(_:error:));
+
 @end
 
 NS_ASSUME_NONNULL_END

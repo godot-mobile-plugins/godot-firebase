@@ -64,6 +64,9 @@ final class MockAuthenticationEmitter: NSObject, SignalEmitting {
 	func emitDocumentQueryFailed(_ error: FirestoreError) {}
 	func emitCollectionQueryCompleted(_ result: FirestoreResult) {}
 	func emitCollectionQueryFailed(_ error: FirestoreError) {}
+	func emitQueryCompleted(_ requestId: String, result: FirestoreResult) {}
+	func emitCountCompleted(_ requestId: String, collection: String, count: Int64) {}
+	func emitQueryFailed(_ requestId: String, error: FirestoreError) {}
 }
 
 // MARK: - MockAuthUser

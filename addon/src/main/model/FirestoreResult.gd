@@ -6,6 +6,7 @@ class_name FirestoreResult extends RefCounted
 
 const COLLECTION_PROPERTY := &"collection"
 const DOCUMENTS_PROPERTY := &"documents"
+const DOCUMENT_IDS_PROPERTY := &"document_ids"
 
 var _data: Dictionary
 
@@ -28,7 +29,11 @@ func get_document(a_document_id: String) -> FirestoreDocument:
 	)
 
 
+# A run_query() result lists its ids in query order; the documents map has no order.
 func get_all_document_ids() -> Array:
+	if _data.has(DOCUMENT_IDS_PROPERTY):
+		return Array(_data[DOCUMENT_IDS_PROPERTY])
+
 	var __documents_dictionary: Dictionary
 	if _data.has(DOCUMENTS_PROPERTY):
 		__documents_dictionary = _data[DOCUMENTS_PROPERTY] as Dictionary

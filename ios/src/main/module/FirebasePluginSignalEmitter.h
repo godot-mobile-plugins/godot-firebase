@@ -47,6 +47,11 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)emitCollectionQueryCompleted:(FirestoreResult *)result;
 - (void)emitCollectionQueryFailed:(FirestoreError *)error;
 
+// Query signals
+- (void)emitQueryCompleted:(NSString *)requestId result:(FirestoreResult *)result;
+- (void)emitCountCompleted:(NSString *)requestId collection:(NSString *)collection count:(int64_t)count;
+- (void)emitQueryFailed:(NSString *)requestId error:(FirestoreError *)error;
+
 // Realtime Database signals
 - (void)emitDatabaseValueWritten:(RealtimeDatabaseSnapshot *)snapshot;
 - (void)emitDatabaseWriteFailed:(RealtimeDatabaseError *)error;
