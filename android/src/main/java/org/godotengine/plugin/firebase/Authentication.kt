@@ -118,6 +118,7 @@ class Authentication(
         auth
             .createUserWithEmailAndPassword(email, password)
             .addOnSuccessListener {
+                pendingCredential.drop()
                 val godotUser = getCurrentFirebaseUser()
                 if (godotUser == null) {
                     Log.e(TAG, "User creation succeeded but user is null.")
@@ -186,11 +187,11 @@ class Authentication(
         }
     }
 
-    fun hasPendingCredential(): Boolean = pendingCredential.isKeptFor(auth.currentUser?.uid)
+    fun hasPendingCredential(): Boolean = pendingCredential.isKept()
 
     fun signInWithPendingCredential() {
         Log.d(TAG, "Signing in with the pending credential.")
-        val credential = pendingCredential.takeFor(auth.currentUser?.uid)
+        val credential = pendingCredential.take()
         if (credential == null) {
             Log.e(TAG, "No pending credential.")
             fail(
@@ -231,6 +232,7 @@ class Authentication(
         auth
             .signInWithEmailAndPassword(email, password)
             .addOnSuccessListener {
+                pendingCredential.drop()
                 val godotUser = getCurrentFirebaseUser()
                 if (godotUser == null) {
                     Log.e(TAG, "Authentication succeeded but user is null.")
@@ -279,6 +281,7 @@ class Authentication(
         auth
             .signInAnonymously()
             .addOnSuccessListener {
+                pendingCredential.drop()
                 val godotUser = getCurrentFirebaseUser()
                 if (godotUser == null) {
                     Log.e(TAG, "Anonymous sign-in succeeded but user is null.")
@@ -645,7 +648,7 @@ class Authentication(
                 // Kept before the failure goes out, so a game that hears it can already ask for it.
                 if (AuthErrorCodes.of(e) == AuthErrorCodes.CREDENTIAL_ALREADY_IN_USE) {
                     val refused = (e as? FirebaseAuthUserCollisionException)?.updatedCredential ?: credential
-                    pendingCredential.keep(generation, refused, uid)
+                    pendingCredential.keep(generation, refused)
                 }
                 fail(OPERATION_LINK_ANONYMOUS_WITH_GOOGLE, SIGNAL_LINK_FAILURE, e)
             }
@@ -653,15 +656,13 @@ class Authentication(
 
     /**
      * The Google credential of a link that failed with credential_already_in_use, which
-     * sign_in_with_pending_credential signs in with. Each sign-out and each new Google flow drops it
-     * and starts a new generation, so a link answered late can't bring back what they dropped.
-     * Another user can sign in without dropping it, e.g. with an email address, and must not end up in
-     * that Google account. So it is kept with the uid of the user who asked for the link.
+     * sign_in_with_pending_credential signs in with. Each sign-out, each new Google flow and each other
+     * sign-in that succeeds drops it, so the next user can't end up in that Google account. Each also
+     * starts a new generation, so a link answered late can't bring back what they dropped.
      * GDScript calls on Godot's render thread and the link answers on the UI thread, hence the lock.
      */
     private class PendingCredential {
         private var credential: AuthCredential? = null
-        private var uid: String? = null
         private var generation = 0
 
         @Synchronized
@@ -674,24 +675,16 @@ class Authentication(
         fun keep(
             generation: Int,
             credential: AuthCredential,
-            uid: String,
         ) {
             if (generation == this.generation) {
                 this.credential = credential
-                this.uid = uid
             }
         }
 
         @Synchronized
-        fun takeFor(currentUid: String?): AuthCredential? {
-            if (!isKeptFor(currentUid)) {
-                return null
-            }
-            return credential.also { credential = null }
-        }
+        fun take(): AuthCredential? = credential.also { credential = null }
 
-        // With nobody signed in it is kept too: a game can delete the anonymous user before it switches.
         @Synchronized
-        fun isKeptFor(currentUid: String?): Boolean = credential != null && (currentUid == null || currentUid == uid)
+        fun isKept(): Boolean = credential != null
     }
 }

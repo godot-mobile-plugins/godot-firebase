@@ -74,13 +74,13 @@ extension Authentication {
 	// MARK: hasPendingCredential
 
 	@objc public func hasPendingCredential() -> Bool {
-		return pendingCredential.isKept(for: auth.currentUser?.uid)
+		return pendingCredential.isKept
 	}
 
 	// MARK: signInWithPendingCredential
 
 	@objc public func signInWithPendingCredential() {
-		guard let credential = pendingCredential.take(for: auth.currentUser?.uid) else {
+		guard let credential = pendingCredential.take() else {
 			NSLog("[\(Self.tag)] No pending credential.")
 			fail(
 				Operation.signInWithPendingCredential,
@@ -198,8 +198,7 @@ extension Authentication {
 				// Kept before the failure goes out, so a game that hears it can already ask for it.
 				if AuthErrorCodes.of(error) == AuthErrorCodes.credentialAlreadyInUse {
 					let updated = (error as NSError).userInfo[AuthErrors.userInfoUpdatedCredentialKey]
-					let refused = updated as? AuthCredential ?? credential
-					self.pendingCredential.keep(refused, generation: generation, uid: uid)
+					self.pendingCredential.keep(updated as? AuthCredential ?? credential, generation: generation)
 				}
 				self.fail(Operation.linkAnonymousWithGoogle, .link, error)
 				return
@@ -267,20 +266,17 @@ extension Authentication {
 extension Authentication {
 
 	/// The Google credential of a link that failed with credential_already_in_use, which
-	/// sign_in_with_pending_credential signs in with. Each sign-out and each new Google flow drops it
-	/// and starts a new generation, so a link answered late can't bring back what they dropped.
-	/// Another user can sign in without dropping it, e.g. with an email address, and must not end up in
-	/// that Google account. So it is kept with the uid of the user who asked for the link.
+	/// sign_in_with_pending_credential signs in with. Each sign-out, each new Google flow and each other
+	/// sign-in that succeeds drops it, so the next user can't end up in that Google account. Each also
+	/// starts a new generation, so a link answered late can't bring back what they dropped.
 	/// The Godot calls and the Firebase and Google Sign-In answers all come on the main thread, so
 	/// it needs no lock.
 	struct PendingCredential {
 		private var credential: AuthCredential?
-		private var uid: String?
 		private var generation = 0
 
-		// With nobody signed in it is kept too: a game can delete the anonymous user before it switches.
-		func isKept(for currentUid: String?) -> Bool {
-			return credential != nil && (currentUid == nil || currentUid == uid)
+		var isKept: Bool {
+			return credential != nil
 		}
 
 		@discardableResult
@@ -290,15 +286,13 @@ extension Authentication {
 			return generation
 		}
 
-		mutating func keep(_ credential: AuthCredential, generation: Int, uid: String) {
+		mutating func keep(_ credential: AuthCredential, generation: Int) {
 			if generation == self.generation {
 				self.credential = credential
-				self.uid = uid
 			}
 		}
 
-		mutating func take(for currentUid: String?) -> AuthCredential? {
-			guard isKept(for: currentUid) else { return nil }
+		mutating func take() -> AuthCredential? {
 			let taken = credential
 			credential = nil
 			return taken

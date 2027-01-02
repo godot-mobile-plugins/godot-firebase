@@ -58,8 +58,7 @@ const NO_USER := "no_user"
 const NOT_ANONYMOUS := "not_anonymous"
 ## An anonymous sign-in needs nobody signed in.
 const ALREADY_SIGNED_IN := "already_signed_in"
-## [method FirebaseAuth.sign_in_with_pending_credential] found no credential kept, or one kept for another
-## user.
+## [method FirebaseAuth.sign_in_with_pending_credential] found no credential kept.
 const NO_PENDING_CREDENTIAL := "no_pending_credential"
 const UNKNOWN := "unknown"
 

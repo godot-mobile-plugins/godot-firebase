@@ -110,6 +110,7 @@ import UIKit
 				self.fail(Operation.createUser, .auth, error)
 				return
 			}
+			self.pendingCredential.drop()
 			guard let godotUser = self.getCurrentUser() else {
 				NSLog("[\(Self.tag)] User creation succeeded but user is nil.")
 				self.fail(
@@ -135,6 +136,7 @@ import UIKit
 				self.fail(Operation.signIn, .auth, error)
 				return
 			}
+			self.pendingCredential.drop()
 			guard let godotUser = self.getCurrentUser() else {
 				NSLog("[\(Self.tag)] Authentication succeeded but user is nil.")
 				self.fail(
@@ -173,6 +175,7 @@ import UIKit
 				self.fail(Operation.signInAnonymously, .auth, error)
 				return
 			}
+			self.pendingCredential.drop()
 			guard let godotUser = self.getCurrentUser() else {
 				NSLog("[\(Self.tag)] Anonymous sign-in succeeded but user is nil.")
 				self.fail(

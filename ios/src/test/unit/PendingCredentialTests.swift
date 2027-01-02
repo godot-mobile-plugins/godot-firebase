@@ -12,8 +12,8 @@ import XCTest
 
 /// sign_in_with_pending_credential, and the Google credential that a link
 /// refused with credential_already_in_use keeps: kept before the refusal goes
-/// out, only for the user who asked, used once, and dropped by a sign-out or a
-/// new Google flow.
+/// out, only for the user who asked, used once, and dropped by a sign-out, a
+/// new Google flow or another sign-in that succeeds.
 final class PendingCredentialTests: XCTestCase {
 
 	private var emitter: MockAuthenticationEmitter!
@@ -103,29 +103,6 @@ final class PendingCredentialTests: XCTestCase {
 		assertFailed(code: "user_disabled", message: "Disabled.")
 	}
 
-	func test_refusesTheCredential_whileAnotherUserIsSignedIn() {
-		refuseLink(Fixtures.makeCredentialInUseError(updatedCredential: updatedCredential))
-		emitter.reset()
-		auth.currentUser = Fixtures.makeVerifiedUser()
-
-		XCTAssertFalse(sut.hasPendingCredential())
-		sut.signInWithPendingCredential()
-
-		assertFailed(code: "no_pending_credential", message: "No pending credential.")
-		XCTAssertTrue(auth.signInCredentials.isEmpty)
-	}
-
-	func test_signsInWithTheCredential_afterTheUserWhoAskedWasDeleted() {
-		refuseLink(Fixtures.makeCredentialInUseError(updatedCredential: updatedCredential))
-		auth.currentUser = nil
-
-		XCTAssertTrue(sut.hasPendingCredential())
-		sut.signInWithPendingCredential()
-
-		XCTAssertEqual(auth.signInCredentials.count, 1)
-		XCTAssertTrue(auth.signInCredentials.first === updatedCredential)
-	}
-
 	func test_dropsTheCredential_onSignOut() {
 		refuseLink(Fixtures.makeCredentialInUseError(updatedCredential: updatedCredential))
 
@@ -150,6 +127,50 @@ final class PendingCredentialTests: XCTestCase {
 
 			XCTAssertFalse(sut.hasPendingCredential(), "kept after \(operation) started")
 		}
+	}
+
+	func test_dropsTheCredential_beforeAnotherSignInReportsItsSuccess() {
+		let newUser = Fixtures.makeVerifiedUser()
+		auth.onSignInCallback = { [unowned self] in self.auth.currentUser = newUser }
+		var keptWhenReported: Bool?
+		emitter.onAuthSuccess = { [unowned self] _ in keptWhenReported = self.sut.hasPendingCredential() }
+		for (operation, signIn) in otherSignIns() {
+			auth.currentUser = anonymousUser
+			refuseLink(Fixtures.makeCredentialInUseError(updatedCredential: updatedCredential))
+			XCTAssertTrue(sut.hasPendingCredential(), "kept before \(operation)")
+			// sign_in_anonymously needs nobody signed in, as after delete_current_user.
+			auth.currentUser = nil
+			keptWhenReported = nil
+
+			signIn()
+
+			XCTAssertEqual(keptWhenReported, false, "kept when \(operation) reported its success")
+		}
+	}
+
+	func test_keepsTheCredential_whenAnotherSignInFails() {
+		refuseLink(Fixtures.makeCredentialInUseError(updatedCredential: updatedCredential))
+		auth.currentUser = nil
+		auth.createUserError = Fixtures.makeAuthError(.networkError)
+		auth.signInError = Fixtures.makeAuthError(.networkError)
+		auth.signInAnonymouslyError = Fixtures.makeAuthError(.networkError)
+
+		for (operation, signIn) in otherSignIns() {
+			signIn()
+
+			XCTAssertTrue(sut.hasPendingCredential(), "dropped by a failed \(operation)")
+		}
+	}
+
+	func test_signsInWithTheCredential_afterDeleteCurrentUser() {
+		refuseLink(Fixtures.makeCredentialInUseError(updatedCredential: updatedCredential))
+		sut.deleteCurrentUser()
+		auth.currentUser = nil
+
+		sut.signInWithPendingCredential()
+
+		XCTAssertEqual(auth.signInCredentials.count, 1)
+		XCTAssertTrue(auth.signInCredentials.first === updatedCredential)
 	}
 
 	func test_keepsNothing_fromARefusalAnsweredAfterAnotherGoogleFlowStarted() {
@@ -218,6 +239,15 @@ final class PendingCredentialTests: XCTestCase {
 		auth.currentUser = anonymousUser
 		anonymousUser.onLinkCallback = { [unowned self] in self.auth.currentUser = newUser }
 		refuseLink(error)
+	}
+
+	/// The sign-ins without Google, by the names GDScript calls them by.
+	private func otherSignIns() -> [(String, () -> Void)] {
+		return [
+			("create_user", { [unowned self] in self.sut.createUser("user@example.com", password: "password") }),
+			("sign_in", { [unowned self] in self.sut.signIn("user@example.com", password: "password") }),
+			("sign_in_anonymously", sut.signInAnonymously)
+		]
 	}
 
 	/// Checks that sign_in_with_pending_credential reported one auth_error, then

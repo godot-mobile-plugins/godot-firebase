@@ -41,6 +41,9 @@ final class MockAuthenticationEmitter: NSObject, SignalEmitting {
 	/// Called with each auth_error as it goes out, so a test can check the state at that moment.
 	var onAuthError: ((AuthErrorRecord) -> Void)?
 
+	/// The same for each auth_success.
+	var onAuthSuccess: ((GodotFirebaseUser) -> Void)?
+
 	var lastAuthSuccess: GodotFirebaseUser? { authSuccessUsers.last }
 	var lastAuthFailure: String? { authFailureErrors.last }
 	var lastLinkSuccess: GodotFirebaseUser? { linkSuccessUsers.last }
@@ -70,6 +73,7 @@ final class MockAuthenticationEmitter: NSObject, SignalEmitting {
 	func emitAuthSuccess(_ user: GodotFirebaseUser) {
 		authSuccessUsers.append(user)
 		signals.append("auth_success")
+		onAuthSuccess?(user)
 	}
 
 	func emitAuthFailure(_ error: String) {
@@ -240,6 +244,10 @@ final class MockAuth: AuthProviding {
 	var signInError: Error?
 	var signInAnonymouslyError: Error?
 
+	/// Called before createUser, signIn(withEmail:) and signInAnonymously complete, so a test can set
+	/// currentUser to the new user while Firebase still works.
+	var onSignInCallback: (() -> Void)?
+
 	/// When nil, signIn(with:credential:) succeeds (completion called with
 	/// nil error).  Authentication then calls getCurrentUser() immediately,
 	/// so currentUser must already reflect the post-sign-in state.
@@ -256,6 +264,7 @@ final class MockAuth: AuthProviding {
 		password: String,
 		completion: ((AuthDataResult?, Error?) -> Void)?
 	) {
+		onSignInCallback?()
 		completion?(nil, createUserError)
 	}
 
@@ -264,10 +273,12 @@ final class MockAuth: AuthProviding {
 		password: String,
 		completion: ((AuthDataResult?, Error?) -> Void)?
 	) {
+		onSignInCallback?()
 		completion?(nil, signInError)
 	}
 
 	func signInAnonymously(completion: ((AuthDataResult?, Error?) -> Void)?) {
+		onSignInCallback?()
 		completion?(nil, signInAnonymouslyError)
 	}
 
